@@ -1,0 +1,13 @@
+**
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.api.json
+!next.config.mjs
+!app/**
+!public/**
+!server/**
+!shared/**
+!src/**
+!scripts/notices.mjs
+!theme/**

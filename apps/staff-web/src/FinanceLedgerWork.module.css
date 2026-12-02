@@ -1,0 +1,148 @@
+.listBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 6px var(--field-inset);
+  border-bottom: 1px solid var(--divider);
+}
+
+.toolbar :global(.staff-search) {
+  flex: 1 1 140px;
+  min-width: 0;
+  max-width: 300px;
+}
+
+.toolbar > a {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+.month {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+
+.form {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.form .sections,
+.form .fields,
+.fields,
+.form .item {
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  align-items: start;
+  gap: 10px 14px;
+}
+
+.form .sections {
+  padding-block: 0 14px;
+}
+
+.form .sections > button {
+  justify-self: start;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fields > *,
+.item > * {
+  min-width: 0;
+}
+
+.field :global(.staff-select),
+.field :global(.select-trigger),
+.field :global(.calendar-trigger) {
+  width: 100%;
+}
+
+.form .item {
+  border-top: 1px solid var(--divider);
+  padding-block: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.item legend {
+  padding-inline: 0 8px;
+  font-weight: 600;
+}
+
+.itemName,
+.itemAction {
+  grid-column: 1 / -1;
+}
+
+.itemAction {
+  justify-self: start;
+}
+
+@container (min-width: 340px) {
+  .form .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 550px) {
+  .form .item {
+    grid-template-columns: minmax(112px, 2fr) repeat(4, minmax(68px, 1fr));
+  }
+  .itemName {
+    grid-column: auto;
+  }
+}
+
+.listBody :global(.sheet-table th.sheet-align-end) {
+  text-align: right;
+}
+
+.ledger > :global(.record-tabs) {
+  margin: 0;
+  padding-inline: var(--field-inset);
+  flex-shrink: 0;
+}
+
+.physicalEvidence {
+  display: grid;
+  gap: 7px;
+  min-inline-size: 0;
+  padding-block: 12px;
+  margin-block: 8px;
+  border-block: 1px solid var(--divider);
+  overflow-wrap: anywhere;
+}
+.physicalEvidence :is(h4, p) { margin: 0; }
+.physicalEvidence h4 { font: var(--type-section); }
+.physicalEvidence > p:last-child { color: var(--secondary); }
+
+.compactAmounts { display: none; }
+
+@container workspace (max-width: 32rem) {
+  .compactAmounts {
+    display: grid;
+    color: var(--secondary);
+    font-variant-numeric: tabular-nums;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+  .compactAmounts small { font-size: var(--text-sm); }
+}

@@ -1,0 +1,156 @@
+/* The outlined controls that change a list share one contour in every theme. */
+[data-toolbar-controls] > :is(.button, .report-shortcut, .calendar-trigger),
+[data-toolbar-controls] > .staff-select > .select-trigger {
+  height: var(--toolbar-height);
+  min-height: var(--toolbar-height);
+  min-block-size: var(--toolbar-height);
+  padding-block: 0;
+  border-color: var(--divider);
+  border-radius: var(--radius-action);
+  background-color: var(--surface);
+  color: var(--secondary);
+  font-size: var(--text-sm);
+  box-shadow: none;
+
+  @media (hover: hover) {
+    &:hover:where(:not(:disabled)) {
+      border-color: var(--toolbar-border-hover);
+      background-color: var(--hover);
+    }
+  }
+  &:is([aria-expanded='true'], [aria-pressed='true'], [data-state='open'], :open) {
+    border-color: var(--toolbar-border-hover);
+    background-color: var(--selected);
+    color: var(--primary);
+  }
+  &:focus-visible {
+    border-color: var(--field-focus-color);
+    box-shadow: none;
+  }
+}
+[data-toolbar-controls] > .primary {
+  height: var(--toolbar-height);
+  min-height: var(--toolbar-height);
+  min-block-size: var(--toolbar-height);
+  padding-block: 0;
+  font-size: var(--text-sm);
+}
+
+@container consultation-list (min-width: 62rem) {
+  .desk-list .list-tools {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+  }
+}
+.content:has(> .consultation-desk) {
+  max-width: none;
+  padding: 0;
+}
+.work-list.sheet-surface {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 0 solid var(--divider);
+  border-radius: 0;
+  background: var(--surface);
+}
+.desk-list > .work-page {
+  max-width: none;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sheet-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  margin-top: auto;
+  min-height: 34px;
+  padding: 4px 14px;
+  border-top: 1px solid var(--divider);
+  background: var(--raised);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+}
+.sheet-footer .work-paging {
+  margin-left: auto;
+  padding: 0;
+}
+.work-batch {
+  position: fixed;
+  z-index: 6;
+  inset: auto auto max(18px, env(safe-area-inset-bottom)) 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 14px;
+  width: max-content;
+  max-width: calc(100vw - 12px);
+  flex-wrap: wrap;
+  justify-content: center;
+  background: var(--text);
+  color: var(--surface);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--menu-shadow);
+}
+.work-batch strong {
+  font-variant-numeric: tabular-nums;
+}
+.work-batch strong,
+.work-batch button {
+  white-space: nowrap;
+  font-size: 13px;
+}
+.work-batch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 6px;
+  min-height: 32px;
+  color: inherit;
+}
+.work-batch button:hover {
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}
+.work-batch:focus-within button:focus-visible {
+  outline-color: currentColor;
+}
+.work-batch button:last-child {
+  min-width: var(--batch-close-width, 32px);
+}
+.batch-short-label { display: none; }
+@media (max-width: 400px) {
+  .batch-long-label { display: none; }
+  .batch-short-label { display: inline; }
+}
+@media (max-width: 480px) {
+  .work-batch {
+    gap: 2px;
+    padding: 3px 4px 3px 8px;
+  }
+  .work-batch > button:not(:last-child) > svg {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .work-batch {
+    --batch-close-width: 44px;
+  }
+  .work-batch button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+@media (max-width: 767px) {
+  body:has(.work-batch) .toast-region {
+    inset-block-end: calc(76px + env(safe-area-inset-bottom));
+  }
+}

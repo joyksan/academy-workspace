@@ -1,0 +1,130 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px var(--field-inset);
+  border-bottom: 1px solid var(--divider);
+}
+.toolbar :global(.staff-search) {
+  flex: 1 1 12rem;
+  max-width: 20rem;
+  min-width: 0;
+}
+.toolbar :global(.staff-select) {
+  flex: none;
+}
+.toolbar :global(.select-trigger) {
+  width: auto;
+}
+
+.form,
+.body,
+.grid,
+.options {
+  min-width: 0;
+  display: grid;
+  align-items: start;
+  gap: 12px;
+}
+.form {
+  container: fee-bank-form / inline-size;
+  gap: 16px;
+}
+.form .body,
+.group {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.group legend {
+  width: 100%;
+  padding: 0 0 6px;
+  margin: 0 0 8px;
+  border-bottom: 1px solid var(--divider);
+  font-weight: 600;
+}
+.grid {
+  gap: 10px 14px;
+}
+.options {
+  gap: 4px;
+}
+.form label:not(:global(.staff-switch)) {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.form input:not([type='checkbox']),
+.form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-control);
+}
+.form :global(.staff-select),
+.form :global(.select-trigger),
+.form :global(.calendar-trigger) {
+  min-width: 0;
+  width: 100%;
+}
+.form :global(.primary) {
+  justify-self: end;
+}
+.form :global(.button),
+.form :global(.text-button) {
+  justify-self: start;
+}
+.form p,
+.form h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ruleActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  gap: 8px;
+}
+@container fee-bank-form (min-width: 340px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (pointer: coarse) {
+  .form input:not([type='checkbox']),
+  .form :global(.select-trigger),
+  .form :global(.calendar-trigger) {
+    min-height: 44px;
+  }
+}
+
+@container workspace (max-width: 23rem) {
+  .bankList :global(.heading-crumb) {
+    display: none;
+  }
+}
+
+.bankCompactStatus { display: none; }
+
+@container workspace (max-width: 32rem) {
+  .bankList .bankAmount {
+    padding-block: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .bankCompactStatus {
+    display: block;
+    line-height: 1.25;
+    color: var(--secondary);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: var(--text-sm);
+  }
+}

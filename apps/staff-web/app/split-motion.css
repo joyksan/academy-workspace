@@ -1,0 +1,79 @@
+:root[data-staff-split-motion] {
+  view-transition-name: none;
+}
+[data-split-motion] > [data-split-pane='detail'] {
+  view-transition-name: staff-detail;
+}
+/* In a single-column view keep the list behind the travelling panel. */
+@container workspace (max-width: 52rem) {
+  [data-split-motion] > [data-split-pane='list'] {
+    view-transition-name: staff-list;
+  }
+}
+:root[data-staff-split-motion]::view-transition {
+  pointer-events: none;
+  clip-path: inset(var(--split-bar-edge, 0px) 0 0);
+}
+:root[data-staff-split-motion]::view-transition-group(*),
+:root[data-staff-split-motion]::view-transition-group-children(*),
+:root[data-staff-split-motion]::view-transition-old(staff-list),
+:root[data-staff-split-motion]::view-transition-new(staff-list) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-staff-split-motion]::view-transition-old(staff-list):not(:only-child) {
+  display: none;
+}
+:root[data-staff-split-motion]::view-transition-group(staff-detail) {
+  z-index: 1;
+  overflow: clip;
+}
+/* WebKit may create both image pseudo-elements for a one-sided capture. */
+:root[data-staff-split-motion='open']::view-transition-old(staff-detail),
+:root[data-staff-split-motion='close']::view-transition-new(staff-detail) {
+  display: none;
+  animation: none;
+}
+:root[data-staff-split-motion='open']::view-transition-new(staff-detail),
+[data-split-fallback='open'] > [data-split-pane='detail'] {
+  animation: split-detail-in var(--drawer-enter) var(--drawer-enter-ease) both;
+}
+:root[data-staff-split-motion='close']::view-transition-old(staff-detail) {
+  animation: split-detail-out var(--drawer-exit) var(--drawer-return-ease) both;
+}
+[data-split-fallback='open'] {
+  overflow-x: clip;
+}
+/* Interpolate only the visible list. The grid and the panel already occupy their final tracks. */
+[data-split-resize] {
+  box-sizing: border-box;
+  animation: split-list-resize var(--drawer-enter) var(--drawer-enter-ease) both;
+}
+[data-split-resize='close'] {
+  animation-duration: var(--drawer-exit);
+  animation-timing-function: var(--drawer-return-ease);
+}
+[data-split-motion]:not([data-split-playing]) > [data-split-resize],
+[data-split-resize]:active {
+  animation-play-state: paused;
+}
+@keyframes split-list-resize {
+  from { inline-size: var(--split-list-from); }
+  to { inline-size: var(--split-list-to); }
+}
+@keyframes split-detail-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes split-detail-out {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-staff-split-motion]::view-transition-old(*),
+  :root[data-staff-split-motion]::view-transition-new(*),
+  [data-split-fallback] > *,
+  [data-split-resize] {
+    animation: none !important;
+  }
+}

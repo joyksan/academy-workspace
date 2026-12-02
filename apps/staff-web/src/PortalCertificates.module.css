@@ -1,0 +1,38 @@
+.certificate {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: end;
+  gap: 0.55rem 0.75rem;
+}
+
+.certificate > h2,
+.history {
+  grid-column: 1 / -1;
+}
+
+.month {
+  min-width: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.certificate .issue {
+  justify-self: start;
+  white-space: nowrap;
+}
+
+.history {
+  min-width: 0;
+}
+
+.history :global(.portal-list) {
+  margin: 0;
+}
+
+.history :global(.portal-list) li {
+  align-items: center;
+}
+
+.history :global(.portal-list) button {
+  white-space: nowrap;
+}

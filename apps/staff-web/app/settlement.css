@@ -1,0 +1,131 @@
+.settlement-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.settlement-section {
+  padding: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.settlement-section h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+.settlement-section p {
+  margin: 0.65rem 0;
+}
+.settlement-bar,
+.settlement-period,
+.settlement-summary,
+.settlement-total {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+.settlement-bar h2 {
+  margin-inline-end: auto;
+}
+.settlement-period,
+.settlement-section small,
+.settlement-field {
+  font-size: 0.84rem;
+}
+.settlement-summary {
+  gap: 1rem 2rem;
+  margin: 0.75rem 0 0;
+}
+.settlement-summary dt,
+.settlement-lines small {
+  color: var(--muted);
+}
+.settlement-summary dd {
+  font-weight: 650;
+  margin: 0.2rem 0;
+}
+.settlement-lines,
+.settlement-ledger {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0;
+}
+.settlement-lines li,
+.settlement-ledger li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--divider);
+  padding: 0.45rem 0;
+}
+.settlement-lines small {
+  display: block;
+}
+.settlement-ledger button,
+.settlement-lines strong {
+  flex-shrink: 0;
+}
+.settlement-page summary {
+  cursor: pointer;
+  padding: 0.35rem 0;
+}
+.settlement-movement { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.settlement-movement > summary {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px 6px;
+  list-style: none;
+}
+.settlement-movement > summary::-webkit-details-marker { display: none; }
+.settlement-movement > summary svg { color: var(--secondary); }
+.settlement-movement[open] > summary svg { transform: rotate(90deg); }
+.settlement-movement-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.settlement-movement[open] .settlement-movement-title { white-space: normal; }
+.settlement-movement > summary strong { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+.settlement-movement-meta {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  color: var(--secondary);
+  font-size: var(--text-sm);
+}
+@media (max-width: 390px) {
+  .settlement-ledger li:has(> .settlement-movement) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .settlement-ledger li:has(> .settlement-movement) > button { justify-self: end; }
+}
+.settlement-form,
+.settlement-field {
+  display: grid;
+  gap: 0.35rem;
+}
+.settlement-form {
+  gap: 0.85rem;
+  padding: 0.5rem 0;
+  min-width: 0;
+}
+.settlement-field input,
+.settlement-period input {
+  min-width: 0;
+  max-width: 100%;
+  background: var(--surface);
+  color: inherit;
+  border: 1px solid var(--divider);
+  border-radius: 0.35rem;
+  padding: 0.4rem;
+}
+
+.settlement-review-page { gap: 0; }
+.settlement-review-summary,
+.settlement-review-section {
+  width: min(100%, 75rem);
+  margin-inline: auto;
+  padding: 18px clamp(14px, 3vw, 36px);
+}
+.settlement-review-summary .settlement-summary { gap: 14px 34px; margin-block: 14px 4px; }
+.settlement-review-summary .settlement-summary dd { font-size: 20px; font-variant-numeric: tabular-nums; }
+.settlement-review-section { border-block-start: 1px solid var(--divider); }
+.settlement-review-section p { color: var(--secondary); }

@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light" data-signal="blue">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARCHIVE.SYS // Full Site Architecture Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;1,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <style>
+    /* =======================================================
+       0. DESIGN TOKENS (LIGHT OFF-WHITE / DARK CHARCOAL INVERT)
+       ======================================================= */
+    :root, [data-theme="light"] {
+      color-scheme: light;
+      --bg-canvas: #F4F4F2;
+      --bg-surface: #ECECE8;
+      --bg-elevated: #FAFAF8;
+      --ink-primary: #1E1E1C;
+      --ink-secondary: #6C6C68;
+      --ink-muted: #9D9D98;
+      --line-hairline: #D2D2CC;
+      --tag-bg: rgba(244, 244, 242, 0.9);
+      --signal: #1E88E5;
+      --signal-ink: #FFFFFF;
+      --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-cond: "Barlow Condensed", sans-serif;
+      --font-mono: "IBM Plex Mono", monospace;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    [data-theme="light"][data-signal="orange"] { --signal: #F07C14; --signal-ink: #FFFFFF; }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #141413;
+      --bg-surface: #1D1D1B;
+      --bg-elevated: #191917;
+      --ink-primary: #EAEAE6;
+      --ink-secondary: #989892;
+      --ink-muted: #666660;
+      --line-hairline: #2C2C29;
+      --tag-bg: rgba(20, 20, 19, 0.9);
+      --signal: #4DA3FF;
+      --signal-ink: #141413;
+    }
+    [data-theme="dark"][data-signal="orange"] { --signal: #FF8A2B; --signal-ink: #141413; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0 !important; box-shadow: none !important; }
+    html, body {
+      background: var(--bg-canvas); color: var(--ink-primary);
+      font-family: var(--font-sans); -webkit-font-smoothing: antialiased;
+      min-height: 100vh; transition: background-color 160ms var(--ease), color 160ms var(--ease);
+    }
+    body { padding: 14px; }
+    button, input, textarea, select { font-family: inherit; color: inherit; }
+
+    /* Typography Helpers */
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .spec-label {
+      font-family: var(--font-cond); font-size: 12px; font-weight: 600;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-secondary);
+    }
+    .display-title {
+      font-family: var(--font-cond); font-style: italic; font-weight: 700;
+      line-height: 0.96; letter-spacing: -0.01em;
+    }
+
+    /* Core 1px Hairline Shell & Grid Primitives */
+    .shell {
+      max-width: 1420px; margin: 0 auto; border: 1px solid var(--line-hairline);
+      background: var(--line-hairline); display: grid; grid-template-rows: auto 1fr auto; gap: 1px;
+      min-height: calc(100vh - 28px);
+    }
+    .cell { background: var(--bg-canvas); transition: background-color 160ms var(--ease); }
+    .grid-1px { display: grid; gap: 1px; background: var(--line-hairline); }
+    .signal-dot { width: 7px; height: 7px; background: var(--signal); display: inline-block; flex-shrink: 0; }
+    .theme-glyph {
+      width: 8px; height: 8px; border: 1px solid currentColor; display: inline-block;
+      background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      background: none; border: 1px solid var(--ink-primary); color: var(--ink-primary);
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em;
+      padding: 8px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: background-color 140ms var(--ease), color 140ms, border-color 140ms;
+    }
+    .btn:hover { background: var(--ink-primary); color: var(--bg-canvas); }
+    .btn.primary { background: var(--ink-primary); color: var(--bg-canvas); }
+    .btn.primary:hover { background: var(--signal); border-color: var(--signal); color: var(--signal-ink); }
+    .btn.signal { background: var(--signal); border-color: var(--signal); color: var(--signal-ink); }
+    .btn.signal:hover { background: var(--ink-primary); border-color: var(--ink-primary); color: var(--bg-canvas); }
+    .ctrl-btn {
+      background: none; border: 1px solid var(--line-hairline); padding: 3px 8px;
+      font-family: var(--font-mono); font-size: 10px; color: var(--ink-primary);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--ink-primary); color: var(--bg-canvas); border-color: var(--ink-primary); }
+
+    .field-input {
+      width: 100%; background: var(--bg-canvas); border: 1px solid var(--line-hairline);
+      padding: 10px 12px; font-family: var(--font-mono); font-size: 12px; outline: none;
+      transition: border-color 140ms var(--ease), background-color 140ms;
+    }
+    .field-input:focus { border-color: var(--signal); background: var(--bg-elevated); }
+
+    /* =======================================================
+       1. GLOBAL TOP TELEMETRY BAR & FOOTER
+       ======================================================= */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      min-height: 46px; padding: 0 18px; font-size: 11px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+    .page-nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .page-nav::-webkit-scrollbar { display: none; }
+    .page-tab {
+      background: none; border: none; font-family: var(--font-mono); font-size: 11px;
+      color: var(--ink-secondary); padding: 14px 10px; cursor: pointer; white-space: nowrap;
+      position: relative; letter-spacing: 0.04em; transition: color 140ms;
+    }
+    .page-tab:hover, .page-tab.active { color: var(--ink-primary); }
+    .page-tab.active::after {
+      content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+      height: 2px; background: var(--signal);
+    }
+    .page-tab .tab-idx { color: var(--ink-muted); margin-right: 4px; font-size: 10px; }
+    .page-tab.active .tab-idx { color: var(--signal); }
+    .topbar-right { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+
+    .status-footer {
+      min-height: 36px; padding: 6px 18px; display: flex; justify-content: space-between;
+      align-items: center; gap: 12px; font-size: 10.5px; color: var(--ink-secondary); flex-wrap: wrap;
+    }
+
+    /* Page Switching */
+    .page-view { display: none; }
+    .page-view.active { display: block; animation: pageFade 160ms var(--ease); }
+    @keyframes pageFade { from { opacity: 0.35; } to { opacity: 1; } }
+
+    /* =======================================================
+       VIEW 01: LANDING PAGE
+       ======================================================= */
+    .landing-hero { grid-template-columns: 7fr 5fr; }
+    .landing-copy { padding: 52px 40px 40px; display: flex; flex-direction: column; justify-content: space-between; min-height: 380px; }
+    .landing-h1 { font-size: clamp(50px, 6vw, 84px); margin: 18px 0 20px; }
+    .landing-lead { font-size: 15px; line-height: 1.7; color: var(--ink-secondary); max-width: 520px; margin-bottom: 32px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .landing-visual { padding: 28px; display: grid; grid-template-rows: auto 1fr auto; gap: 16px; }
+    .kpi-strip-4 { grid-template-columns: repeat(4, 1fr); }
+    .kpi-box { padding: 22px 24px; display: flex; flex-direction: column; gap: 8px; }
+    .kpi-val { font-size: 30px; font-weight: 500; line-height: 1; }
+    .kpi-sub { font-size: 11px; color: var(--ink-secondary); }
+    .feature-3 { grid-template-columns: repeat(3, 1fr); }
+    .feature-card { padding: 30px 28px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
+    .feature-card h3 { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+    .feature-card p { font-size: 13px; line-height: 1.65; color: var(--ink-secondary); }
+    .manifesto-band { padding: 28px 36px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+
+    /* =======================================================
+       VIEW 02: AUTH / ENTRY TERMINAL
+       ======================================================= */
+    .auth-layout { grid-template-columns: 5fr 7fr; min-height: calc(100vh - 114px); }
+    .auth-telemetry { padding: 36px; display: flex; flex-direction: column; justify-content: space-between; background: var(--bg-surface); }
+    .auth-form-pane { padding: 48px 40px; display: flex; align-items: center; justify-content: center; }
+    .auth-box { width: 100%; max-width: 420px; border: 1px solid var(--ink-primary); padding: 28px; background: var(--bg-canvas); }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line-hairline); margin-bottom: 24px; }
+    .auth-tab {
+      background: none; border: none; padding: 10px; font-family: var(--font-mono); font-size: 11px;
+      color: var(--ink-secondary); cursor: pointer; border-bottom: 2px solid transparent;
+    }
+    .auth-tab.active { color: var(--ink-primary); border-bottom-color: var(--signal); font-weight: 500; }
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-secondary); margin-bottom: 6px; letter-spacing: 0.08em; }
+    .auth-status {
+      margin-top: 14px; padding: 10px 12px; border: 1px solid var(--line-hairline);
+      background: var(--bg-surface); font-size: 11px; color: var(--ink-secondary); display: flex; justify-content: space-between;
+    }
+
+    /* =======================================================
+       VIEW 03: DASHBOARD / MAIN OVERVIEW
+       ======================================================= */
+    .dash-main { grid-template-columns: 8fr 4fr; }
+    .dash-panel { padding: 24px 26px; display: flex; flex-direction: column; gap: 18px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .chart-box { border: 1px solid var(--line-hairline); padding: 16px; background: var(--bg-elevated); }
+    .meter-grid { display: grid; gap: 10px; }
+    .meter-row { display: grid; grid-template-columns: 78px 1fr 48px; align-items: center; gap: 12px; font-size: 11px; }
+    .meter-track { height: 7px; background: var(--bg-surface); border: 1px solid var(--line-hairline); position: relative; }
+    .meter-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink-primary); transition: width 260ms var(--ease); }
+    .meter-row.hi .meter-fill { background: var(--signal); }
+    .log-list { list-style: none; display: flex; flex-direction: column; }
+    .log-item {
+      display: grid; grid-template-columns: 62px 1fr; gap: 10px; padding: 10px 0;
+      border-bottom: 1px dotted var(--line-hairline); font-size: 11.5px; line-height: 1.45;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .dash-table-wrap { padding: 20px 26px; }
+    .mini-row {
+      display: grid; grid-template-columns: 68px 1.6fr 100px 90px 90px; align-items: center;
+      padding: 11px 0; border-bottom: 1px solid var(--line-hairline); font-size: 12px; cursor: pointer;
+    }
+    .mini-row:hover { background: var(--bg-surface); padding-left: 8px; transition: padding-left 140ms var(--ease); }
+
+    /* =======================================================
+       VIEW 04: INDEX & SEARCH
+       ======================================================= */
+    .search-toolbar {
+      padding: 14px 22px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--line-hairline);
+    }
+    .search-box-wrap { position: relative; flex: 1; min-width: 240px; max-width: 440px; }
+    .search-box-wrap .field-input { padding: 8px 12px 8px 34px; }
+    .search-prefix { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--signal); }
+    .workspace-split { grid-template-columns: 7fr 5fr; }
+    .index-head, .spec-row {
+      display: grid; grid-template-columns: 48px 1.6fr 84px 78px 50px 22px;
+      align-items: center; padding: 0 22px; gap: 10px;
+    }
+    .index-head { height: 34px; border-bottom: 1px solid var(--line-hairline); font-size: 10px; color: var(--ink-muted); letter-spacing: 0.1em; }
+    .spec-row { height: 56px; border-bottom: 1px solid var(--line-hairline); cursor: pointer; position: relative; }
+    .spec-row::before {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: var(--signal); opacity: 0; transition: opacity 140ms;
+    }
+    .spec-row:hover, .spec-row.active { background: var(--bg-surface); }
+    .spec-row.active::before { opacity: 1; }
+    .spec-row.active .row-no { color: var(--signal); font-weight: 500; }
+    .preview-pane { padding: 24px 26px; display: flex; flex-direction: column; gap: 18px; }
+    .viewport-frame {
+      position: relative; aspect-ratio: 16 / 10; border: 1px solid var(--line-hairline);
+      background: var(--bg-surface); overflow: hidden; cursor: pointer;
+    }
+    .vf-cross::before, .vf-cross::after {
+      content: ""; position: absolute; background: var(--ink-primary); opacity: 0.16; pointer-events: none;
+    }
+    .vf-cross::before { left: 50%; top: calc(50% - 10px); width: 1px; height: 20px; }
+    .vf-cross::after { top: 50%; left: calc(50% - 10px); height: 1px; width: 20px; }
+    .vf-tag {
+      position: absolute; bottom: 10px; left: 12px; font-size: 10px; color: var(--ink-secondary);
+      background: var(--tag-bg); padding: 2px 6px; border: 1px solid var(--line-hairline);
+    }
+    .spec-box { border: 1px solid var(--ink-primary); padding: 14px 16px; }
+    .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; font-size: 11px; margin: 12px 0; }
+    .kv-item { display: flex; justify-content: space-between; border-bottom: 1px dotted var(--line-hairline); padding-bottom: 4px; }
+
+    /* =======================================================
+       VIEW 05: FULL DETAIL PAGE
+       ======================================================= */
+    .detail-subbar {
+      height: 42px; padding: 0 22px; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--line-hairline); font-size: 11px;
+    }
+    .detail-grid { grid-template-columns: 8fr 4fr; }
+    .detail-main { padding: 34px 36px; display: flex; flex-direction: column; gap: 28px; }
+    .detail-aside { padding: 28px 26px; display: flex; flex-direction: column; gap: 22px; }
+    .corner-mark { position: absolute; width: 10px; height: 10px; border-color: var(--ink-primary); border-style: solid; opacity: 0.45; }
+    .corner-mark.tl { top: 8px; left: 8px; border-width: 1px 0 0 1px; }
+    .corner-mark.tr { top: 8px; right: 8px; border-width: 1px 1px 0 0; }
+    .corner-mark.bl { bottom: 8px; left: 8px; border-width: 0 0 1px 1px; }
+    .corner-mark.br { bottom: 8px; right: 8px; border-width: 0 1px 1px 0; }
+    .phase-row { display: grid; grid-template-columns: 86px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px dotted var(--line-hairline); }
+    .code-spec {
+      border: 1px solid var(--line-hairline); background: var(--bg-surface);
+      padding: 16px; font-size: 11.5px; line-height: 1.65; overflow-x: auto;
+    }
+    .spec-matrix-2 { grid-template-columns: 1fr 1fr; border: 1px solid var(--line-hairline); }
+    .spec-matrix-2 .cell { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+
+    /* =======================================================
+       VIEW 06: WORKSPACE (STUDIO / WORKBENCH)
+       ======================================================= */
+    .ws-shell { grid-template-columns: 230px 1fr 270px; min-height: calc(100vh - 114px); }
+    .ws-pane { display: flex; flex-direction: column; }
+    .ws-head {
+      height: 38px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--line-hairline); font-size: 10.5px; color: var(--ink-secondary);
+    }
+    .tree-list { list-style: none; padding: 8px 0; }
+    .tree-item {
+      padding: 8px 14px; font-size: 11.5px; cursor: pointer; display: flex; justify-content: space-between;
+      align-items: center; border-left: 2px solid transparent;
+    }
+    .tree-item:hover { background: var(--bg-surface); }
+    .tree-item.active { background: var(--bg-surface); border-left-color: var(--signal); color: var(--ink-primary); font-weight: 500; }
+    .ws-center-body { padding: 20px 22px; flex: 1; display: flex; flex-direction: column; gap: 18px; }
+
+    /* Interactive Sequencer Grid */
+    .seq-grid { display: grid; gap: 6px; }
+    .seq-row { display: grid; grid-template-columns: 62px repeat(12, 1fr); gap: 4px; align-items: center; }
+    .seq-cell {
+      height: 28px; border: 1px solid var(--line-hairline); background: var(--bg-canvas);
+      cursor: pointer; transition: background-color 90ms;
+    }
+    .seq-cell:hover { border-color: var(--ink-primary); }
+    .seq-cell.on { background: var(--signal); border-color: var(--signal); }
+
+    /* Swiss Kanban Board */
+    .kanban-3 { grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line-hairline); }
+    .kanban-col { padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 260px; }
+    .kanban-card {
+      border: 1px solid var(--line-hairline); padding: 10px 12px; background: var(--bg-elevated);
+      cursor: pointer; display: flex; flex-direction: column; gap: 6px;
+    }
+    .kanban-card:hover { border-color: var(--signal); }
+
+    /* Spec Textarea Editor */
+    .ws-editor {
+      width: 100%; min-height: 280px; border: 1px solid var(--line-hairline); background: var(--bg-elevated);
+      padding: 16px; font-family: var(--font-mono); font-size: 12px; line-height: 1.7; resize: vertical; outline: none;
+    }
+    .ws-editor:focus { border-color: var(--signal); }
+
+    .inspector-body { padding: 16px; display: flex; flex-direction: column; gap: 16px; font-size: 11.5px; }
+    .insp-group { border-bottom: 1px solid var(--line-hairline); padding-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .insp-row { display: flex; justify-content: space-between; align-items: center; }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .landing-hero, .auth-layout, .dash-main, .workspace-split, .detail-grid, .ws-shell { grid-template-columns: 1fr; }
+      .kpi-strip-4 { grid-template-columns: repeat(2, 1fr); }
+      .feature-3, .kanban-3 { grid-template-columns: 1fr; }
+      .topbar { flex-wrap: wrap; padding: 8px 14px; }
+    }
+    @media (max-width: 640px) {
+      body { padding: 6px; }
+      .kpi-strip-4 { grid-template-columns: 1fr; }
+      .index-head, .spec-row { grid-template-columns: 40px 1fr 52px 20px; }
+      .spec-row .row-cat, .spec-row .row-bpm,
+      .index-head span:nth-child(3), .index-head span:nth-child(4) { display: none; }
+      .seq-row { grid-template-columns: 46px repeat(12, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- GLOBAL TOP TELEMETRY NAVIGATION -->
+    <header class="cell topbar mono">
+      <div class="brand" data-route="landing">
+        <span class="signal-dot"></span>
+        <span>ARCHIVE.SYS // 02</span>
+      </div>
+
+      <nav class="page-nav" id="mainNav">
+        <button class="page-tab active" data-route="landing"><span class="tab-idx">01</span>LANDING</button>
+        <button class="page-tab" data-route="auth"><span class="tab-idx">02</span>AUTH</button>
+        <button class="page-tab" data-route="dashboard"><span class="tab-idx">03</span>DASHBOARD</button>
+        <button class="page-tab" data-route="index"><span class="tab-idx">04</span>INDEX/SEARCH</button>
+        <button class="page-tab" data-route="detail"><span class="tab-idx">05</span>DETAIL</button>
+        <button class="page-tab" data-route="workspace"><span class="tab-idx">06</span>WORKSPACE</button>
+      </nav>
+
+      <div class="topbar-right">
+        <span id="liveTimer" style="color:var(--ink-muted);">T+00:00:00</span>
+        <button class="ctrl-btn" id="themeBtn" type="button" title="라이트/다크 전환 (I)">
+          <span class="theme-glyph"></span><span id="themeTxt">LIGHT</span>
+        </button>
+        <button class="ctrl-btn" id="signalBtn" type="button" title="시그널 컬러 전환 (C)">
+          <span class="signal-dot"></span><span id="signalTxt">BLUE</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN ROUTER VIEWPORT -->
+    <div class="cell" style="min-height: 0;">
+
+      <!-- =====================================================
+           01. LANDING PAGE
+           ===================================================== -->
+      <section class="page-view active" id="view-landing">
+        <div class="grid-1px landing-hero">
+          <div class="cell landing-copy">
+            <div>
+              <div style="display:flex; align-items:center; gap:12px;">
+                <span class="spec-label">EDITORIAL TECHNICAL MINIMALISM</span>
+                <span style="width:36px; height:1px; background:var(--ink-primary);"></span>
+                <span class="mono" style="font-size:11px; color:var(--ink-muted);">SYS REV 2.6</span>
+              </div>
+              <h1 class="display-title landing-h1">Precision Over<br/>Ornament.</h1>
+              <p class="landing-lead">
+                둥근 카드와 그림자를 비워내고, 1px 스위스 그리드와 실시간 텔레메트리 신호만으로
+                웹 인터페이스를 설계합니다. 종이 위의 악보처럼 가볍고 계측기처럼 정밀한 디자인 시스템입니다.
+              </p>
+              <div class="cta-row">
+                <button class="btn primary" data-route="dashboard">OPEN DASHBOARD [→]</button>
+                <button class="btn" data-route="workspace">LAUNCH WORKSPACE</button>
+                <button class="btn" data-route="auth">ACCESS TERMINAL</button>
+              </div>
+            </div>
+            <div class="mono" style="display:flex; gap:24px; padding-top:20px; border-top:1px solid var(--line-hairline); font-size:11px; color:var(--ink-secondary); flex-wrap:wrap;">
+              <span>MODULES <strong style="color:var(--ink-primary);">06 VIEWS</strong></span>
+              <span>RADIUS <strong style="color:var(--ink-primary);">0PX STRICT</strong></span>
+              <span>POLARITY <strong style="color:var(--ink-primary);" id="landingPolarity">OFF-WHITE</strong></span>
+            </div>
+          </div>
+
+          <div class="cell landing-visual">
+            <div class="mono" style="display:flex; justify-content:space-between; font-size:11px; color:var(--ink-secondary);">
+              <span class="spec-label">LIVE SIGNAL INSTRUMENT</span>
+              <span id="landingCoords">POS 0000, 0000</span>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:center; padding:12px 0;">
+              <svg viewBox="0 0 360 220" width="100%" style="max-height:220px;">
+                <line x1="0" y1="110" x2="360" y2="110" stroke="var(--line-hairline)" stroke-width="1"/>
+                <line x1="180" y1="10" x2="180" y2="210" stroke="var(--line-hairline)" stroke-width="1"/>
+                <circle cx="180" cy="110" r="82" fill="none" stroke="var(--line-hairline)" stroke-width="1"/>
+                <circle cx="180" cy="110" r="54" fill="none" stroke="var(--ink-primary)" stroke-width="1" stroke-dasharray="3 4"/>
+                <path d="M 180 28 A 82 82 0 0 1 262 110" fill="none" stroke="var(--signal)" stroke-width="2.5"/>
+                <circle cx="262" cy="110" r="4" fill="var(--signal)"/>
+                <text x="180" y="106" text-anchor="middle" fill="var(--ink-primary)" font-family="IBM Plex Mono" font-size="22" font-weight="500">162.0</text>
+                <text x="180" y="124" text-anchor="middle" fill="var(--ink-secondary)" font-family="IBM Plex Mono" font-size="9" letter-spacing="2">SYNC TELEMETRY</text>
+              </svg>
+            </div>
+            <div style="border-top:1px solid var(--line-hairline); padding-top:10px;">
+              <svg viewBox="0 0 400 32" width="100%" height="32" preserveAspectRatio="none">
+                <line x1="0" y1="16" x2="400" y2="16" stroke="var(--line-hairline)" stroke-width="1"/>
+                <path id="landingWave" d="M 0 16 L 400 16" fill="none" stroke="var(--ink-primary)" stroke-width="1.2"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-1px kpi-strip-4" style="border-top:1px solid var(--line-hairline);">
+          <div class="cell kpi-box">
+            <span class="spec-label">01 / HAIRLINE GRID</span>
+            <span class="kpi-val mono">1.0<span style="font-size:14px; color:var(--signal);">px</span></span>
+            <span class="kpi-sub">gap 기반 중복 없는 무결점 경계선</span>
+          </div>
+          <div class="cell kpi-box">
+            <span class="spec-label">02 / SIGNAL BUDGET</span>
+            <span class="kpi-val mono">&lt; 10<span style="font-size:14px; color:var(--signal);">%</span></span>
+            <span class="kpi-sub">활성 상태·실시간 신호 전용 컬러</span>
+          </div>
+          <div class="cell kpi-box">
+            <span class="spec-label">03 / MOTION CURVE</span>
+            <span class="kpi-val mono">140<span style="font-size:14px; color:var(--signal);">ms</span></span>
+            <span class="kpi-sub">탄성 없는 날카로운 계측 감속</span>
+          </div>
+          <div class="cell kpi-box">
+            <span class="spec-label">04 / PAGE PATTERNS</span>
+            <span class="kpi-val mono">06<span style="font-size:14px; color:var(--signal);">EA</span></span>
+            <span class="kpi-sub">랜딩·인증·대시보드·검색·상세·작업</span>
+          </div>
+        </div>
+
+        <div class="grid-1px feature-3" style="border-top:1px solid var(--line-hairline);">
+          <div class="cell feature-card">
+            <div>
+              <span class="mono" style="font-size:11px; color:var(--signal);">SPEC 01</span>
+              <h3 style="margin-top:10px;">인쇄물 기반 스위스 그리드</h3>
+              <p>배경과 여백만으로 위계를 정리하고, 모든 데이터 테이블과 폼에 고정폭 숫자(`tabular-nums`)를 적용해 시선 흔들림을 제거합니다.</p>
+            </div>
+            <button class="ctrl-btn" style="align-self:flex-start;" data-route="index">VIEW INDEX/SEARCH →</button>
+          </div>
+          <div class="cell feature-card">
+            <div>
+              <span class="mono" style="font-size:11px; color:var(--signal);">SPEC 02</span>
+              <h3 style="margin-top:10px;">실시간 텔레메트리 대시보드</h3>
+              <p>화려한 3D 차트 대신 1px SVG 선 그래프, 4채널 수평 미터, 타임스탬프 로그로 핵심 지표를 차분하게 모니터링합니다.</p>
+            </div>
+            <button class="ctrl-btn" style="align-self:flex-start;" data-route="dashboard">VIEW DASHBOARD →</button>
+          </div>
+          <div class="cell feature-card">
+            <div>
+              <span class="mono" style="font-size:11px; color:var(--signal);">SPEC 03</span>
+              <h3 style="margin-top:10px;">3분할 계측기형 워크스페이스</h3>
+              <p>탐색기 · 인터랙티브 시퀀서/칸반/에디터 · 인스펙터 3패널 구조로 복잡한 작업 도구에서도 미니멀 미학을 유지합니다.</p>
+            </div>
+            <button class="ctrl-btn" style="align-self:flex-start;" data-route="workspace">VIEW WORKSPACE →</button>
+          </div>
+        </div>
+
+        <div class="cell manifesto-band" style="border-top:1px solid var(--line-hairline);">
+          <div>
+            <span class="spec-label">SYSTEM ENTRYPOINT</span>
+            <p style="font-size:14px; margin-top:4px;">로그인 터미널이나 전체 작업물 인덱스로 바로 이동해 레이아웃 밀도를 비교해 보세요.</p>
+          </div>
+          <button class="btn signal" data-route="auth">PROCEED TO AUTH TERMINAL ↗</button>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           02. AUTH / LOGIN ENTRYPOINT
+           ===================================================== -->
+      <section class="page-view" id="view-auth">
+        <div class="grid-1px auth-layout">
+          <div class="cell auth-telemetry">
+            <div>
+              <span class="spec-label">ACCESS PROTOCOL // GATE 02</span>
+              <h2 class="display-title" style="font-size:46px; margin:14px 0 12px;">Operator<br/>Verification</h2>
+              <p style="font-size:13px; line-height:1.65; color:var(--ink-secondary); max-width:340px;">
+                계측기 터미널 감각의 로그인 및 액세스 키 진입점입니다. 군더더기 없는 직각 입력 필드와 실시간 인증 상태 로그만 남겼습니다.
+              </p>
+            </div>
+            <div style="border:1px solid var(--line-hairline); padding:18px; background:var(--bg-canvas); margin:24px 0;">
+              <div class="mono" style="font-size:10px; color:var(--ink-muted); margin-bottom:10px; display:flex; justify-content:space-between;">
+                <span>ENCRYPTION MATRIX</span><span>AES-256-GCM</span>
+              </div>
+              <svg viewBox="0 0 320 96" width="100%" height="96">
+                <g stroke="var(--line-hairline)" stroke-width="1" fill="none">
+                  <rect x="2" y="10" width="316" height="76"/>
+                  <line x1="80" y1="10" x2="80" y2="86"/><line x1="160" y1="10" x2="160" y2="86"/><line x1="240" y1="10" x2="240" y2="86"/>
+                  <line x1="2" y1="48" x2="318" y2="48"/>
+                </g>
+                <rect x="88" y="18" width="64" height="22" fill="var(--signal)" opacity="0.9"/>
+                <rect x="248" y="56" width="62" height="22" fill="var(--ink-primary)"/>
+                <text x="120" y="33" text-anchor="middle" fill="var(--signal-ink)" font-family="IBM Plex Mono" font-size="10">NODE.02</text>
+                <text x="279" y="71" text-anchor="middle" fill="var(--bg-canvas)" font-family="IBM Plex Mono" font-size="10">READY</text>
+              </svg>
+            </div>
+            <div class="mono" style="font-size:10.5px; color:var(--ink-secondary); display:grid; gap:6px;">
+              <div style="display:flex; justify-content:space-between;"><span>ENDPOINT</span><span>SEOUL-KR-01</span></div>
+              <div style="display:flex; justify-content:space-between;"><span>CLEARANCE</span><span>LEVEL 03 / STUDIO</span></div>
+              <div style="display:flex; justify-content:space-between;"><span>SESSION</span><span>TLS 1.3 VERIFIED</span></div>
+            </div>
+          </div>
+
+          <div class="cell auth-form-pane">
+            <div class="auth-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <span class="spec-label">AUTHENTICATION</span>
+                <span class="mono" style="font-size:10px; color:var(--signal);">● GATE OPEN</span>
+              </div>
+
+              <div class="auth-tabs" id="authTabs">
+                <button class="auth-tab active" data-auth="creds" type="button">CREDENTIALS</button>
+                <button class="auth-tab" data-auth="token" type="button">ACCESS KEY</button>
+              </div>
+
+              <form id="authForm">
+                <div id="authCredsFields">
+                  <div class="form-group">
+                    <label class="form-label mono"><span>OPERATOR ID / EMAIL</span><span>REQ</span></label>
+                    <input class="field-input" type="email" value="operator@archive.sys" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label mono"><span>PASSPHRASE</span><span>MIN 8</span></label>
+                    <input class="field-input" type="password" value="••••••••••••" required />
+                  </div>
+                </div>
+
+                <div id="authTokenFields" style="display:none;">
+                  <div class="form-group">
+                    <label class="form-label mono"><span>HARDWARE / STUDIO KEY</span><span>HEX-16</span></label>
+                    <input class="field-input" type="text" value="ARC-9F2A-0162-SYMM" />
+                  </div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; margin:16px 0 20px; font-size:11px; color:var(--ink-secondary);">
+                  <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                    <input type="checkbox" checked /> <span class="mono">KEEP SESSION</span>
+                  </label>
+                  <button type="button" class="nav-link mono" style="background:none; border:none; color:var(--ink-secondary); text-decoration:underline; cursor:pointer; font-size:11px;" id="guestBypassBtn">GUEST BYPASS →</button>
+                </div>
+
+                <button class="btn primary" type="submit" style="width:100%; justify-content:space-between;">
+                  <span id="authSubmitText">AUTHENTICATE &amp; ENTER</span>
+                  <span>[ ↵ ]</span>
+                </button>
+              </form>
+
+              <div class="auth-status mono" id="authStatus">
+                <span>STATUS: AWAITING INPUT</span>
+                <span>00ms</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           03. MAIN DASHBOARD
+           ===================================================== -->
+      <section class="page-view" id="view-dashboard">
+        <div class="grid-1px kpi-strip-4">
+          <div class="cell kpi-box">
+            <span class="spec-label">ACTIVE PIPELINES</span>
+            <span class="kpi-val mono">14<span style="font-size:13px; color:var(--signal);"> +2</span></span>
+            <span class="kpi-sub mono">NOMINAL // 99.94% UP</span>
+          </div>
+          <div class="cell kpi-box">
+            <span class="spec-label">RENDER THROUGHPUT</span>
+            <span class="kpi-val mono">60.0<span style="font-size:13px; color:var(--ink-muted);"> FPS</span></span>
+            <span class="kpi-sub mono">FRAME TIME 16.4ms</span>
+          </div>
+          <div class="cell kpi-box">
+            <span class="spec-label">INDEXED ENTRIES</span>
+            <span class="kpi-val mono">06<span style="font-size:13px; color:var(--ink-muted);"> / 06</span></span>
+            <span class="kpi-sub mono">LAST SYNC 14:22 KST</span>
+          </div>
+          <div class="cell kpi-box">
+            <span class="spec-label">SIGNAL DENSITY</span>
+            <span class="kpi-val mono">08.4<span style="font-size:13px; color:var(--signal);">%</span></span>
+            <span class="kpi-sub mono">WITHIN TARGET SPEC</span>
+          </div>
+        </div>
+
+        <div class="grid-1px dash-main" style="border-top:1px solid var(--line-hairline);">
+          <div class="cell dash-panel">
+            <div class="panel-head">
+              <div>
+                <span class="spec-label">TELEMETRY STREAM // TRAFFIC &amp; LOAD</span>
+                <p style="font-size:12px; color:var(--ink-secondary); margin-top:2px;">시간대별 시스템 응답 및 시그널 부하 추이</p>
+              </div>
+              <div style="display:flex; gap:6px;" id="dashRangeBtns">
+                <button class="ctrl-btn active" data-range="24H">24H</button>
+                <button class="ctrl-btn" data-range="7D">7D</button>
+                <button class="ctrl-btn" data-range="30D">30D</button>
+              </div>
+            </div>
+
+            <div class="chart-box">
+              <svg id="dashChart" viewBox="0 0 640 180" width="100%" height="180"></svg>
+            </div>
+
+            <div>
+              <div class="panel-head" style="margin-bottom:12px;">
+                <span class="spec-label">CHANNEL UTILIZATION (4-CH METER)</span>
+                <span class="mono" style="font-size:10.5px; color:var(--ink-muted);">REALTIME</span>
+              </div>
+              <div class="meter-grid mono">
+                <div class="meter-row hi"><span>CH.01 SVG</span><div class="meter-track"><div class="meter-fill" style="width:74%;"></div></div><span style="text-align:right;">74%</span></div>
+                <div class="meter-row"><span>CH.02 DSP</span><div class="meter-track"><div class="meter-fill" style="width:52%;"></div></div><span style="text-align:right;">52%</span></div>
+                <div class="meter-row"><span>CH.03 GRID</span><div class="meter-track"><div class="meter-fill" style="width:38%;"></div></div><span style="text-align:right;">38%</span></div>
+                <div class="meter-row"><span>CH.04 SYNC</span><div class="meter-track"><div class="meter-fill" style="width:61%;"></div></div><span style="text-align:right;">61%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cell dash-panel">
+            <div class="panel-head">
+              <span class="spec-label">SYSTEM EVENT LOG</span>
+              <span class="mono" style="font-size:10px; color:var(--signal);">● LIVE</span>
+            </div>
+            <ul class="log-list mono">
+              <li class="log-item"><span style="color:var(--signal);">20:31:04</span><span>PRJ-01 SVG Score 자산 빌드 완료 (142KB)</span></li>
+              <li class="log-item"><span style="color:var(--ink-muted);">20:28:49</span><span>다크 인버트 토큰 검증 통과 · 대비율 13.4:1</span></li>
+              <li class="log-item"><span style="color:var(--ink-muted);">20:15:12</span><span>PRJ-04 Grid Index 스펙 테이블 업데이트</span></li>
+              <li class="log-item"><span style="color:var(--ink-muted);">19:54:03</span><span>SEOUL-KR-01 게이트웨이 핑 11ms 안정화</span></li>
+              <li class="log-item"><span style="color:var(--ink-muted);">19:40:27</span><span>Workspace 시퀀서 스냅샷 자동 저장</span></li>
+            </ul>
+            <div style="margin-top:auto; display:grid; gap:8px; padding-top:14px; border-top:1px solid var(--line-hairline);">
+              <button class="btn primary" style="justify-content:space-between;" data-route="workspace"><span>OPEN WORKBENCH</span><span>→</span></button>
+              <button class="btn" style="justify-content:space-between;" data-route="index"><span>BROWSE FULL ARCHIVE</span><span>→</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cell dash-table-wrap" style="border-top:1px solid var(--line-hairline);">
+          <div class="panel-head" style="margin-bottom:10px;">
+            <span class="spec-label">RECENT ARCHIVE ENTRIES — CLICK TO OPEN DETAIL</span>
+            <button class="ctrl-btn" data-route="index">ALL 06 →</button>
+          </div>
+          <div id="dashRecentList"></div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           04. INDEX & SEARCH
+           ===================================================== -->
+      <section class="page-view" id="view-index">
+        <div class="search-toolbar">
+          <div class="search-box-wrap">
+            <span class="search-prefix mono">/</span>
+            <input class="field-input" id="searchInput" type="text" placeholder="SEARCH TITLE, CODE, STACK (e.g. SVG, BPM)..." />
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; gap:4px;" id="filterTabs">
+              <button class="ctrl-btn active" data-cat="ALL">ALL</button>
+              <button class="ctrl-btn" data-cat="WEB">WEB</button>
+              <button class="ctrl-btn" data-cat="VISUAL">VISUAL</button>
+              <button class="ctrl-btn" data-cat="AUDIO">AUDIO</button>
+            </div>
+            <button class="ctrl-btn" id="sortBtn" type="button">SORT: CODE</button>
+            <span class="mono" id="matchCount" style="font-size:11px; color:var(--ink-secondary); margin-left:6px;">06 MATCHES</span>
+          </div>
+        </div>
+
+        <div class="grid-1px workspace-split">
+          <div class="cell" style="display:flex; flex-direction:column;">
+            <div class="index-head mono">
+              <span>NO.</span><span>TITLE</span><span>CAT</span><span>METRIC</span><span style="text-align:right;">YEAR</span><span></span>
+            </div>
+            <ul id="specList" style="list-style:none;"></ul>
+            <div id="emptySearch" class="mono" style="display:none; padding:48px 24px; text-align:center; color:var(--ink-muted); font-size:12px;">
+              NO MATCHING RECORDS FOUND — TRY ANOTHER KEYWORD
+            </div>
+          </div>
+
+          <aside class="cell preview-pane">
+            <div class="mono" style="display:flex; justify-content:space-between; font-size:11px;">
+              <span class="spec-label">LIVE PREVIEW SLOT</span>
+              <span style="color:var(--ink-secondary);">HOVER TO INSPECT · CLICK FOR DETAIL</span>
+            </div>
+            <div class="viewport-frame" id="idxPreviewFrame">
+              <svg id="idxPreviewSvg" viewBox="0 0 480 300" width="100%" height="100%"></svg>
+              <div class="vf-cross"></div>
+              <span class="vf-tag mono" id="idxVfTag">PRJ-01 // 162 BPM</span>
+            </div>
+            <div class="spec-box">
+              <div style="display:flex; justify-content:space-between; align-items:baseline; padding-bottom:10px; border-bottom:1px solid var(--line-hairline);">
+                <h3 id="idxTitle" style="font-size:15px;">—</h3>
+                <span class="mono" id="idxCode" style="font-size:11px; color:var(--signal);">PRJ-01</span>
+              </div>
+              <p id="idxDesc" style="font-size:12px; line-height:1.6; color:var(--ink-secondary); margin-top:10px;">—</p>
+              <div class="kv-grid mono">
+                <div class="kv-item"><span style="color:var(--ink-muted);">FORMAT</span><span id="idxFormat">—</span></div>
+                <div class="kv-item"><span style="color:var(--ink-muted);">STACK</span><span id="idxStack">—</span></div>
+                <div class="kv-item"><span style="color:var(--ink-muted);">DURATION</span><span id="idxDur">—</span></div>
+                <div class="kv-item"><span style="color:var(--ink-muted);">STATUS</span><span id="idxStatus">—</span></div>
+              </div>
+              <button class="btn primary" id="goDetailBtn" style="width:100%; justify-content:space-between;">
+                <span>OPEN FULL DETAIL PAGE</span><span>[ → ]</span>
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           05. FULL DETAIL PAGE
+           ===================================================== -->
+      <section class="page-view" id="view-detail">
+        <div class="detail-subbar mono">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <button class="ctrl-btn" data-route="index">← BACK TO INDEX</button>
+            <span id="detBreadcrumb" style="color:var(--ink-secondary);">ARCHIVE / PRJ-01</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="ctrl-btn" id="detPrevBtn">← PREV</button>
+            <button class="ctrl-btn" id="detNextBtn">NEXT →</button>
+          </div>
+        </div>
+
+        <div class="grid-1px detail-grid">
+          <article class="cell detail-main">
+            <div>
+              <div class="mono" style="display:flex; gap:14px; font-size:11px; color:var(--signal); margin-bottom:10px;">
+                <span id="detCode">PRJ-01</span>
+                <span style="color:var(--ink-muted);">//</span>
+                <span id="detCat" style="color:var(--ink-secondary);">AUDIO</span>
+              </div>
+              <h1 class="display-title" id="detTitle" style="font-size:clamp(38px, 4.5vw, 58px); margin-bottom:14px;">—</h1>
+              <p id="detSummary" style="font-size:14.5px; line-height:1.75; color:var(--ink-secondary); max-width:680px;">—</p>
+            </div>
+
+            <div>
+              <div class="mono" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:11px;">
+                <span class="spec-label">01 / VISUAL MONITOR</span>
+                <button class="ctrl-btn" id="detGridToggle">OVERLAY: ON</button>
+              </div>
+              <div class="viewport-frame" style="aspect-ratio:16/9; cursor:default;">
+                <svg id="detSvg" viewBox="0 0 480 270" width="100%" height="100%"></svg>
+                <div id="detOverlay">
+                  <div class="vf-cross"></div>
+                  <span class="corner-mark tl"></span><span class="corner-mark tr"></span>
+                  <span class="corner-mark bl"></span><span class="corner-mark br"></span>
+                  <span class="vf-tag mono" id="detVfTag">PRJ-01 // VECTOR</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <span class="spec-label">02 / ARCHITECTURE &amp; PHASE SEQUENCE</span>
+              <div id="detPhases" style="margin-top:8px;"></div>
+            </div>
+
+            <div>
+              <span class="spec-label">03 / TOKEN &amp; TELEMETRY SCHEMA</span>
+              <pre class="code-spec mono" id="detSchema" style="margin-top:10px;"></pre>
+            </div>
+          </article>
+
+          <aside class="cell detail-aside">
+            <div>
+              <span class="spec-label">SPECIFICATION SHEET</span>
+              <div class="grid-1px spec-matrix-2 mono" id="detMatrix" style="margin-top:10px;"></div>
+            </div>
+
+            <div>
+              <span class="spec-label">DISCIPLINE ALLOCATION</span>
+              <div class="meter-grid mono" id="detAlloc" style="margin-top:12px;"></div>
+            </div>
+
+            <div>
+              <span class="spec-label">DELIVERABLES</span>
+              <div id="detDeliverables" class="mono" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;"></div>
+            </div>
+
+            <div style="margin-top:auto; display:grid; gap:8px; padding-top:16px; border-top:1px solid var(--line-hairline);">
+              <button class="btn signal" style="justify-content:space-between;" data-route="workspace"><span>OPEN IN WORKSPACE</span><span>↗</span></button>
+              <button class="btn" style="justify-content:space-between;" data-route="index"><span>RETURN TO INDEX</span><span>←</span></button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           06. WORKSPACE (3-PANE STUDIO / WORKBENCH)
+           ===================================================== -->
+      <section class="page-view" id="view-workspace">
+        <div class="grid-1px ws-shell">
+          <!-- Left Explorer -->
+          <aside class="cell ws-pane">
+            <div class="ws-head mono">
+              <span class="spec-label">EXPLORER</span>
+              <span>04 FILES</span>
+            </div>
+            <ul class="tree-list mono" id="wsFileTree">
+              <li class="tree-item active" data-ws-tab="sequencer"><span>01_SCORE.seq</span><span style="color:var(--signal);">●</span></li>
+              <li class="tree-item" data-ws-tab="kanban"><span>02_TASKS.board</span><span style="color:var(--ink-muted);">06</span></li>
+              <li class="tree-item" data-ws-tab="editor"><span>03_SPEC.md</span><span style="color:var(--ink-muted);">UTF8</span></li>
+              <li class="tree-item" data-ws-tab="editor"><span>04_TOKENS.json</span><span style="color:var(--ink-muted);">1KB</span></li>
+            </ul>
+            <div style="margin-top:auto; padding:14px; border-top:1px solid var(--line-hairline); font-size:10.5px; color:var(--ink-secondary);" class="mono">
+              <div style="margin-bottom:6px; color:var(--ink-muted);">ACTIVE BRANCH</div>
+              <div style="display:flex; justify-content:space-between;"><span>main / rev-2.6</span><span style="color:var(--signal);">SYNC</span></div>
+            </div>
+          </aside>
+
+          <!-- Center Workbench -->
+          <div class="cell ws-pane">
+            <div class="ws-head mono">
+              <div style="display:flex; gap:6px;" id="wsModeTabs">
+                <button class="ctrl-btn active" data-ws-tab="sequencer">SCORE SEQUENCER</button>
+                <button class="ctrl-btn" data-ws-tab="kanban">TASK BOARD</button>
+                <button class="ctrl-btn" data-ws-tab="editor">SPEC EDITOR</button>
+              </div>
+              <span id="wsStatusHint">CLICK CELLS TO TOGGLE SIGNAL</span>
+            </div>
+
+            <div class="ws-center-body">
+              <!-- Mode A: Interactive Score / MIDI Sequencer -->
+              <div id="ws-pane-sequencer">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                  <div>
+                    <span class="spec-label">INTERACTIVE SIGNAL MATRIX (12 STEPS)</span>
+                    <p style="font-size:12px; color:var(--ink-secondary); margin-top:2px;">셀을 클릭해 신호 노트를 직접 찍고 우측 인스펙터에서 활성 셀 수를 확인해 보세요.</p>
+                  </div>
+                  <button class="ctrl-btn" id="wsRandomBtn">RANDOMIZE</button>
+                </div>
+                <div class="seq-grid mono" id="seqGrid"></div>
+              </div>
+
+              <!-- Mode B: Minimal Swiss Kanban -->
+              <div id="ws-pane-kanban" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                  <span class="spec-label">SPRINT QUEUE — CLICK CARD TO ADVANCE STAGE</span>
+                  <span class="mono" style="font-size:10.5px; color:var(--ink-muted);">3 STAGES</span>
+                </div>
+                <div class="grid-1px kanban-3" id="kanbanBoard"></div>
+              </div>
+
+              <!-- Mode C: Spec Markdown Editor -->
+              <div id="ws-pane-editor" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                  <span class="spec-label">LIVE SPECIFICATION BUFFER</span>
+                  <span class="mono" id="editorStats" style="font-size:10.5px; color:var(--ink-secondary);">0 LINES · 0 CHARS</span>
+                </div>
+                <textarea class="ws-editor" id="wsEditor"># DESIGN SYSTEM SPEC // REV 2.6
+
+- GRID: 12-Col Swiss Grid with 1px gap hairlines
+- RADIUS: 0px strict (no rounded cards, no drop shadows)
+- SIGNAL: Single high-chroma accent reserved for live state
+- TYPOGRAPHY: Barlow Condensed Italic + IBM Plex Mono + Pretendard
+
+## CHECKLIST
+[x] Off-White Paper Light Mode (#F4F4F2)
+[x] Matte Charcoal Dark Invert (#141413)
+[x] Multi-page Architecture (Landing, Auth, Dashboard, Index, Detail, Workspace)</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Inspector -->
+          <aside class="cell ws-pane">
+            <div class="ws-head mono">
+              <span class="spec-label">INSPECTOR</span>
+              <span style="color:var(--signal);">LIVE</span>
+            </div>
+            <div class="inspector-body mono">
+              <div class="insp-group">
+                <span class="spec-label">TELEMETRY STATE</span>
+                <div class="insp-row"><span style="color:var(--ink-muted);">ACTIVE NODES</span><span id="inspNodes">10 / 48</span></div>
+                <div class="insp-row"><span style="color:var(--ink-muted);">GRID SNAP</span><span>1PX STRICT</span></div>
+                <div class="insp-row"><span style="color:var(--ink-muted);">BPM CLOCK</span><span id="inspBpm">162 BPM</span></div>
+              </div>
+              <div class="insp-group">
+                <span class="spec-label">TEMPO CALIBRATION</span>
+                <input type="range" min="90" max="220" value="162" id="bpmSlider" style="width:100%; accent-color:var(--signal);" />
+                <div class="insp-row" style="font-size:10px; color:var(--ink-muted);"><span>90</span><span>162</span><span>220</span></div>
+              </div>
+              <div class="insp-group" style="border-bottom:none;">
+                <span class="spec-label">QUICK ACTIONS</span>
+                <button class="btn primary" id="wsClearBtn" style="width:100%; justify-content:space-between;"><span>CLEAR MATRIX</span><span>[0]</span></button>
+                <button class="btn" data-route="detail" style="width:100%; justify-content:space-between;"><span>PREVIEW SPEC</span><span>↗</span></button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </div>
+
+    <!-- GLOBAL STATUS FOOTER -->
+    <footer class="cell status-footer mono">
+      <span>SHORTCUTS: [1–6] SWITCH VIEW · [I] DARK INVERT · [C] SIGNAL COLOR</span>
+      <span id="footerRoute">ROUTE: /LANDING // READY</span>
+    </footer>
+  </div>
+
+  <script>
+    const PROJECTS = [
+      {
+        id: "01", code: "PRJ-01", title: "50秒碧落飛行 — Web Score", category: "AUDIO",
+        metric: "162 BPM", bpm: 162, year: "2026", format: "Interactive SVG",
+        stack: "TypeScript / WebAudio", dur: "00:51", status: "RELEASED", role: "Art Dir · Frontend",
+        desc: "오프화이트 여백 위에 MIDI 노트 트랙과 실시간 코드 진행을 1px 선으로 시각화한 웹 악보 실험.",
+        summary: "인쇄된 악보와 계측 시트 사이 어딘가의 질감을 웹 프론트엔드로 번역했습니다. 162 BPM 클럭에 맞춰 단일 시그널 바만 점등되며, 모든 수치는 고정폭 타이포그래피로 정렬됩니다.",
+        pattern: "orbit",
+        phases: [
+          { tag: "PHASE 01", title: "1px Swiss Grid & Token Base", detail: "Pretendard·IBM Plex Mono·Barlow Condensed 3축 서체와 중복 선 없는 1px 격자 구축." },
+          { tag: "PHASE 02", title: "MIDI Lane SVG Renderer", detail: "노트 데이터를 경량 벡터 라인으로 매핑하고 활성 신호에만 단일 액센트 할당." },
+          { tag: "PHASE 03", title: "Arc Sync & Damping", detail: "원호 게이지와 파형을 requestAnimationFrame 감쇠 루프로 동기화." }
+        ],
+        alloc: [["FRONTEND", 50], ["ART DIR", 30], ["AUDIO SYNC", 20]],
+        deliverables: ["WEB SCORE APP", "SVG ENGINE", "DESIGN TOKENS"]
+      },
+      {
+        id: "02", code: "PRJ-02", title: "Flip Up — Telemetry Sheet", category: "VISUAL",
+        metric: "200 BPM", bpm: 200, year: "2026", format: "Motion System",
+        stack: "Canvas 2D / GLSL", dur: "03:39", status: "ARCHIVE", role: "Motion · Visual Sys",
+        desc: "단일 고채도 시그널 컬러와 제품 성분표 형태의 스펙 박스를 결합한 고속 타이포그래피 아트워크.",
+        summary: "200 BPM의 빠른 리듬에 맞춰 화면 분할선과 사선 도형이 칼같이 전환되는 모션 시스템입니다. 제품 라벨 스타일의 스펙 박스로 메타데이터를 고정했습니다.",
+        pattern: "diagonal",
+        phases: [
+          { tag: "PHASE 01", title: "High-Contrast Signal Ratio", detail: "화면 85%를 무채색 여백으로 비우고 15% 미만 영역에만 고채도 시그널 컬러 배치." },
+          { tag: "PHASE 02", title: "Sharp Deceleration Timing", detail: "바운스 이징을 배제하고 120ms 감속 커브로 기계적 리듬 구현." }
+        ],
+        alloc: [["VISUAL SYS", 45], ["MOTION", 35], ["SHADERS", 20]],
+        deliverables: ["MOTION SYSTEM", "SPEC GENERATOR", "4K MASTER"]
+      },
+      {
+        id: "03", code: "PRJ-03", title: "Selenelion — Lunar Overlay", category: "WEB",
+        metric: "128 BPM", bpm: 128, year: "2025", format: "Web Exhibition",
+        stack: "Next.js / SVG", dur: "02:31", status: "RELEASED", role: "Design · Engineering",
+        desc: "천문 관측 좌표(RA/DEC)와 뷰파인더 마커를 정적인 풍경 사진 위에 절제해 얹은 전시 페이지.",
+        summary: "아날로그 풍경의 서정적인 공기와 차가운 천문 관측 텔레메트리의 대비를 극대화한 웹 전시입니다. 스크롤에 따라 적경·적위 좌표가 미세하게 갱신됩니다.",
+        pattern: "cross",
+        phases: [
+          { tag: "PHASE 01", title: "Viewfinder HUD Layer", detail: "메인 비주얼을 가리지 않도록 외곽 마진에만 십자선과 코너 브래킷 배치." },
+          { tag: "PHASE 02", title: "Scroll-Linked Coordinates", detail: "스크롤 오프셋을 천문 좌표로 변환하고 tabular-nums로 레이아웃 고정." }
+        ],
+        alloc: [["FRONTEND", 55], ["UI DESIGN", 35], ["COPY", 10]],
+        deliverables: ["EXHIBITION SITE", "HUD OVERLAY KIT"]
+      },
+      {
+        id: "04", code: "PRJ-04", title: "Noctologistics — Grid Index", category: "WEB",
+        metric: "140 BPM", bpm: 140, year: "2025", format: "Design System",
+        stack: "React / CSS Grid", dur: "N/A", status: "ACTIVE", role: "Systems Architect",
+        desc: "카드와 그림자를 완전히 제거하고 1px 헤어라인과 고정폭 숫자 정렬만으로 설계한 컴포넌트 킷.",
+        summary: "대량의 아카이브 데이터를 노이즈 없이 탐색하기 위해 설계한 스위스 그리드 디자인 시스템입니다. 키보드 우선 탐색과 다크 인버트를 기본 지원합니다.",
+        pattern: "matrix",
+        phases: [
+          { tag: "PHASE 01", title: "Zero-Overlap 1px Grid", detail: "부모 배경색과 gap: 1px 조합으로 모든 교차선을 오차 없이 통일." },
+          { tag: "PHASE 02", title: "Multi-Page Pattern Library", detail: "대시보드, 인증, 워크스페이스까지 동일한 토큰으로 확장." }
+        ],
+        alloc: [["SYSTEMS", 60], ["FRONTEND", 30], ["DOCS", 10]],
+        deliverables: ["COMPONENT KIT", "CSS TOKENS", "STYLE GUIDE"]
+      },
+      {
+        id: "05", code: "PRJ-05", title: "Cyanometer — Sky Spectrum", category: "VISUAL",
+        metric: "118 BPM", bpm: 118, year: "2025", format: "Data Art",
+        stack: "D3 / SVG", dur: "01:48", status: "ARCHIVE", role: "Data Visualization",
+        desc: "시간대별 하늘 채도를 53단계 계측 눈금과 미세 파형으로 기록하는 미니멀 데이터 아카이브.",
+        summary: "18세기 대기 청색도 측정기에서 착안해 계절별 하늘 색 데이터를 1px 스펙트럼 눈금으로 기록하는 데이터 아트 작업입니다.",
+        pattern: "spectrum",
+        phases: [
+          { tag: "PHASE 01", title: "53-Step Scale Calibration", detail: "관측 데이터를 53단계 정규화 구간으로 나누어 수직 막대로 매핑." },
+          { tag: "PHASE 02", title: "Print-to-Web Vector Sheet", detail: "웹 화면을 그대로 포스터로 출력해도 깨지지 않는 벡터 비율 설계." }
+        ],
+        alloc: [["DATA VIZ", 50], ["VISUAL", 35], ["RESEARCH", 15]],
+        deliverables: ["INTERACTIVE ARCHIVE", "A3 SPEC POSTER"]
+      },
+      {
+        id: "06", code: "PRJ-06", title: "Couper le vent — Audio Map", category: "AUDIO",
+        metric: "174 BPM", bpm: 174, year: "2024", format: "Sound Map",
+        stack: "WebAudio / Canvas", dur: "02:47", status: "RELEASED", role: "Creative Coding",
+        desc: "드럼 트랜지언트와 바람 소리의 주파수 대역을 얇은 수평 미터와 원호로 번역한 사운드 인터페이스.",
+        summary: "FFT 주파수 분석 데이터를 화려한 이퀄라이저 대신 4채널 텔레메트리 미터와 단일 1px 파형으로 절제해 표현했습니다.",
+        pattern: "orbit",
+        phases: [
+          { tag: "PHASE 01", title: "FFT Band Splitting", detail: "4개 주파수 대역의 피크 에너지를 실시간 추출." },
+          { tag: "PHASE 02", title: "Envelope Wave Damping", detail: "급격한 피크 후 잔잔한 직선으로 복귀하는 감쇠 필터 구현." }
+        ],
+        alloc: [["AUDIO DSP", 45], ["CANVAS", 40], ["UI", 15]],
+        deliverables: ["SOUND INTERFACE", "WEB AUDIO MODULE"]
+      }
+    ];
+
+    const ROUTES = ["landing", "auth", "dashboard", "index", "detail", "workspace"];
+    let currentRoute = "landing";
+    let activeProjectId = "01";
+    let activeFilter = "ALL";
+    let sortMode = "CODE";
+
+    const root = document.documentElement;
+
+    // 1. Theme & Signal Controls
+    function applyTheme(t) {
+      root.dataset.theme = t;
+      const dark = t === "dark";
+      document.getElementById("themeTxt").textContent = dark ? "DARK" : "LIGHT";
+      document.getElementById("landingPolarity").textContent = dark ? "CHARCOAL INV" : "OFF-WHITE";
+    }
+    function applySignal(s) {
+      root.dataset.signal = s;
+      document.getElementById("signalTxt").textContent = s.toUpperCase();
+    }
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      applyTheme(root.dataset.theme === "dark" ? "light" : "dark");
+    });
+    document.getElementById("signalBtn").addEventListener("click", () => {
+      applySignal(root.dataset.signal === "blue" ? "orange" : "blue");
+    });
+
+    // 2. SPA Router
+    function navigate(route, projectId) {
+      if (!ROUTES.includes(route)) return;
+      currentRoute = route;
+      if (projectId) activeProjectId = projectId;
+
+      document.querySelectorAll(".page-view").forEach(v => v.classList.toggle("active", v.id === `view-${route}`));
+      document.querySelectorAll(".page-tab").forEach(t => t.classList.toggle("active", t.dataset.route === route));
+      document.getElementById("footerRoute").textContent = `ROUTE: /${route.toUpperCase()} // READY`;
+
+      if (route === "detail") renderDetail(activeProjectId);
+      if (route === "index") renderIndexList();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    document.addEventListener("click", (e) => {
+      const target = e.target.closest("[data-route]");
+      if (target) navigate(target.dataset.route);
+    });
+
+    // Keyboard shortcuts (1-6 Views, I Invert, C Signal)
+    window.addEventListener("keydown", (e) => {
+      if (e.target.matches("input, textarea, select")) return;
+      if (e.key >= "1" && e.key <= "6") navigate(ROUTES[Number(e.key) - 1]);
+      else if (e.key.toLowerCase() === "i") applyTheme(root.dataset.theme === "dark" ? "light" : "dark");
+      else if (e.key.toLowerCase() === "c") applySignal(root.dataset.signal === "blue" ? "orange" : "blue");
+    });
+
+    // 3. Vector Art Generator
+    function buildArt(item, h = 300) {
+      const s = "var(--signal)", ink = "var(--ink-primary)", ln = "var(--line-hairline)", cy = h / 2;
+      if (item.pattern === "orbit") {
+        const r1 = h * 0.32, r2 = h * 0.21;
+        return `<circle cx="240" cy="${cy}" r="${r1}" fill="none" stroke="${ln}"/><circle cx="240" cy="${cy}" r="${r2}" fill="none" stroke="${ink}" stroke-dasharray="4 4"/><path d="M 240 ${cy-r1} A ${r1} ${r1} 0 0 1 ${240+r1} ${cy}" fill="none" stroke="${s}" stroke-width="2.5"/><line x1="60" y1="${cy}" x2="420" y2="${cy}" stroke="${ln}"/><circle cx="${240+r1}" cy="${cy}" r="4" fill="${s}"/>`;
+      }
+      if (item.pattern === "diagonal") {
+        return `<polygon points="310,0 480,0 480,${h} 220,${h}" fill="${s}" opacity="0.16"/><line x1="310" y1="0" x2="220" y2="${h}" stroke="${s}" stroke-width="2"/><rect x="52" y="${cy-12}" width="140" height="24" fill="none" stroke="${ink}"/><rect x="56" y="${cy-8}" width="54" height="16" fill="${s}"/>`;
+      }
+      if (item.pattern === "cross") {
+        return `<line x1="240" y1="20" x2="240" y2="${h-20}" stroke="${ln}"/><line x1="40" y1="${cy}" x2="440" y2="${cy}" stroke="${ln}"/><circle cx="240" cy="${cy}" r="40" fill="none" stroke="${ink}"/><circle cx="294" cy="${cy-34}" r="9" fill="${s}"/><rect x="80" y="${cy-74}" width="320" height="148" fill="none" stroke="${ink}" opacity="0.25"/>`;
+      }
+      if (item.pattern === "matrix") {
+        let out = "";
+        for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) {
+          const on = (r === 1 && c === 5) || (r === 2 && c === 2);
+          out += `<rect x="${80+c*40}" y="${cy-74+r*38}" width="30" height="30" fill="${on ? s : 'none'}" stroke="${ink}" opacity="${on ? 1 : 0.35}"/>`;
+        }
+        return out;
+      }
+      let bars = "";
+      for (let i = 0; i < 24; i++) {
+        const bh = 22 + Math.abs(Math.sin(i * 0.55)) * (h * 0.44);
+        bars += `<line x1="${56+i*16}" y1="${h-40}" x2="${56+i*16}" y2="${h-40-bh}" stroke="${i===14?s:ink}" stroke-width="${i===14?3:1}"/>`;
+      }
+      return bars;
+    }
+
+    // 4. Auth View Logic
+    document.getElementById("authTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".auth-tab");
+      if (!btn) return;
+      document.querySelectorAll(".auth-tab").forEach(b => b.classList.toggle("active", b === btn));
+      const isCreds = btn.dataset.auth === "creds";
+      document.getElementById("authCredsFields").style.display = isCreds ? "block" : "none";
+      document.getElementById("authTokenFields").style.display = isCreds ? "none" : "block";
+    });
+
+    document.getElementById("authForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const status = document.getElementById("authStatus");
+      status.innerHTML = `<span style="color:var(--signal);">STATUS: VERIFYING SIGNATURE...</span><span>12ms</span>`;
+      setTimeout(() => {
+        status.innerHTML = `<span style="color:var(--signal);">STATUS: ACCESS GRANTED → REDIRECT</span><span>24ms</span>`;
+        setTimeout(() => navigate("dashboard"), 420);
+      }, 360);
+    });
+    document.getElementById("guestBypassBtn").addEventListener("click", () => navigate("dashboard"));
+
+    // 5. Dashboard Chart & Recent List
+    const DASH_DATA = {
+      "24H": [32, 44, 38, 62, 71, 65, 84, 78, 91, 74, 68, 82],
+      "7D":  [48, 52, 60, 55, 76, 88, 72, 69, 80, 85, 77, 94],
+      "30D": [28, 35, 42, 50, 48, 59, 64, 70, 66, 79, 86, 90]
+    };
+    function renderDashChart(range = "24H") {
+      const pts = DASH_DATA[range];
+      const svg = document.getElementById("dashChart");
+      let grid = "";
+      for (let y = 20; y <= 150; y += 32.5) grid += `<line x1="24" y1="${y}" x2="624" y2="${y}" stroke="var(--line-hairline)" stroke-width="1"/>`;
+      let bars = "", poly = [];
+      pts.forEach((v, i) => {
+        const x = 36 + i * 52;
+        const y = 150 - (v / 100) * 126;
+        poly.push(`${x},${y.toFixed(1)}`);
+        bars += `<rect x="${x-6}" y="${y.toFixed(1)}" width="12" height="${(150-y).toFixed(1)}" fill="var(--line-hairline)" opacity="0.45"/>`;
+      });
+      const last = poly[poly.length - 1].split(",");
+      svg.innerHTML = `
+        ${grid}${bars}
+        <polyline points="${poly.join(" ")}" fill="none" stroke="var(--signal)" stroke-width="2"/>
+        <circle cx="${last[0]}" cy="${last[1]}" r="4" fill="var(--signal)"/>
+        <text x="24" y="172" fill="var(--ink-muted)" font-family="IBM Plex Mono" font-size="10">RANGE: ${range}</text>
+        <text x="624" y="172" text-anchor="end" fill="var(--signal)" font-family="IBM Plex Mono" font-size="10">PEAK ${Math.max(...pts)}%</text>
+      `;
+    }
+    document.getElementById("dashRangeBtns").addEventListener("click", (e) => {
+      const b = e.target.closest(".ctrl-btn");
+      if (!b) return;
+      document.querySelectorAll("#dashRangeBtns .ctrl-btn").forEach(x => x.classList.toggle("active", x === b));
+      renderDashChart(b.dataset.range);
+    });
+    document.getElementById("dashRecentList").innerHTML = PROJECTS.slice(0, 4).map(p => `
+      <div class="mini-row mono" data-open-detail="${p.id}">
+        <span style="color:var(--signal);">${p.code}</span>
+        <span style="font-family:var(--font-sans); font-weight:500;">${p.title}</span>
+        <span style="color:var(--ink-secondary);">${p.category}</span>
+        <span style="color:var(--ink-muted);">${p.metric}</span>
+        <span style="text-align:right; color:var(--ink-secondary);">${p.status} ↗</span>
+      </div>
+    `).join("");
+    document.getElementById("dashRecentList").addEventListener("click", (e) => {
+      const row = e.target.closest("[data-open-detail]");
+      if (row) navigate("detail", row.dataset.openDetail);
+    });
+
+    // 6. Index & Search View
+    function getFiltered() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      let list = PROJECTS.filter(p => {
+        const catOk = activeFilter === "ALL" || p.category === activeFilter;
+        const qOk = !q || [p.title, p.code, p.stack, p.category, p.metric].some(f => f.toLowerCase().includes(q));
+        return catOk && qOk;
+      });
+      if (sortMode === "BPM") list = [...list].sort((a, b) => b.bpm - a.bpm);
+      else if (sortMode === "YEAR") list = [...list].sort((a, b) => Number(b.year) - Number(a.year));
+      return list;
+    }
+
+    function updateIndexPreview(id) {
+      const item = PROJECTS.find(p => p.id === id) || PROJECTS[0];
+      activeProjectId = item.id;
+      document.querySelectorAll("#specList .spec-row").forEach(r => r.classList.toggle("active", r.dataset.id === activeProjectId));
+      document.getElementById("idxTitle").textContent = item.title;
+      document.getElementById("idxCode").textContent = item.code;
+      document.getElementById("idxDesc").textContent = item.desc;
+      document.getElementById("idxFormat").textContent = item.format;
+      document.getElementById("idxStack").textContent = item.stack;
+      document.getElementById("idxDur").textContent = item.dur;
+      document.getElementById("idxStatus").textContent = item.status;
+      document.getElementById("idxVfTag").textContent = `${item.code} // ${item.metric}`;
+      document.getElementById("idxPreviewSvg").innerHTML = buildArt(item, 300);
+    }
+
+    function renderIndexList() {
+      const list = getFiltered();
+      document.getElementById("matchCount").textContent = `${String(list.length).padStart(2, "0")} MATCHES`;
+      document.getElementById("emptySearch").style.display = list.length ? "none" : "block";
+      const ul = document.getElementById("specList");
+      ul.innerHTML = list.map(p => `
+        <li class="spec-row ${p.id === activeProjectId ? "active" : ""}" data-id="${p.id}">
+          <span class="row-no mono" style="font-size:11px;">${p.id}</span>
+          <span style="font-size:13.5px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${p.title}</span>
+          <span class="row-cat mono" style="font-size:11px; color:var(--ink-secondary);">${p.category}</span>
+          <span class="row-bpm mono" style="font-size:11px; color:var(--ink-muted);">${p.metric}</span>
+          <span class="mono" style="font-size:11px; color:var(--ink-secondary); text-align:right;">${p.year}</span>
+          <span class="mono" style="font-size:12px; color:var(--signal); text-align:right;">↗</span>
+        </li>
+      `).join("");
+
+      ul.querySelectorAll(".spec-row").forEach(row => {
+        row.addEventListener("mouseenter", () => updateIndexPreview(row.dataset.id));
+        row.addEventListener("click", () => navigate("detail", row.dataset.id));
+      });
+      if (list.length) updateIndexPreview(list.some(p => p.id === activeProjectId) ? activeProjectId : list[0].id);
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderIndexList);
+    document.getElementById("filterTabs").addEventListener("click", (e) => {
+      const b = e.target.closest(".ctrl-btn");
+      if (!b) return;
+      activeFilter = b.dataset.cat;
+      document.querySelectorAll("#filterTabs .ctrl-btn").forEach(x => x.classList.toggle("active", x === b));
+      renderIndexList();
+    });
+    document.getElementById("sortBtn").addEventListener("click", (e) => {
+      const order = ["CODE", "BPM", "YEAR"];
+      sortMode = order[(order.indexOf(sortMode) + 1) % order.length];
+      e.target.textContent = `SORT: ${sortMode}`;
+      renderIndexList();
+    });
+    document.getElementById("goDetailBtn").addEventListener("click", () => navigate("detail", activeProjectId));
+    document.getElementById("idxPreviewFrame").addEventListener("click", () => navigate("detail", activeProjectId));
+
+    // 7. Full Detail Page
+    function renderDetail(id) {
+      const item = PROJECTS.find(p => p.id === id) || PROJECTS[0];
+      activeProjectId = item.id;
+      document.getElementById("detBreadcrumb").textContent = `ARCHIVE / ${item.code}`;
+      document.getElementById("detCode").textContent = item.code;
+      document.getElementById("detCat").textContent = `${item.category} · ${item.year}`;
+      document.getElementById("detTitle").textContent = item.title;
+      document.getElementById("detSummary").textContent = item.summary;
+      document.getElementById("detVfTag").textContent = `${item.code} // ${item.metric} · ${item.format}`;
+      document.getElementById("detSvg").innerHTML = buildArt(item, 270);
+
+      document.getElementById("detPhases").innerHTML = item.phases.map(ph => `
+        <div class="phase-row">
+          <span class="mono" style="font-size:11px; color:var(--signal);">${ph.tag}</span>
+          <div>
+            <div style="font-size:13.5px; font-weight:600; margin-bottom:4px;">${ph.title}</div>
+            <p style="font-size:12.5px; line-height:1.6; color:var(--ink-secondary);">${ph.detail}</p>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("detSchema").textContent = JSON.stringify({
+        id: item.code, category: item.category, tempo: item.metric,
+        format: item.format, stack: item.stack.split(" / "), status: item.status
+      }, null, 2);
+
+      const specs = [["FORMAT", item.format], ["STACK", item.stack], ["ROLE", item.role], ["METRIC", item.metric], ["DURATION", item.dur], ["STATUS", item.status]];
+      document.getElementById("detMatrix").innerHTML = specs.map(([k, v]) => `
+        <div class="cell"><span style="font-size:10px; color:var(--ink-muted);">${k}</span><span style="font-size:12px; font-weight:500;">${v}</span></div>
+      `).join("");
+
+      document.getElementById("detAlloc").innerHTML = item.alloc.map(([l, p], idx) => `
+        <div class="meter-row ${idx === 0 ? "hi" : ""}">
+          <span style="color:var(--ink-secondary);">${l}</span>
+          <div class="meter-track"><div class="meter-fill" style="width:${p}%;"></div></div>
+          <span style="text-align:right;">${p}%</span>
+        </div>
+      `).join("");
+
+      document.getElementById("detDeliverables").innerHTML = item.deliverables.map(d =>
+        `<span style="border:1px solid var(--line-hairline); background:var(--bg-surface); padding:4px 9px; font-size:10.5px;">${d}</span>`
+      ).join("");
+    }
+
+    function stepDetail(delta) {
+      const idx = PROJECTS.findIndex(p => p.id === activeProjectId);
+      renderDetail(PROJECTS[(idx + delta + PROJECTS.length) % PROJECTS.length].id);
+    }
+    document.getElementById("detPrevBtn").addEventListener("click", () => stepDetail(-1));
+    document.getElementById("detNextBtn").addEventListener("click", () => stepDetail(1));
+    document.getElementById("detGridToggle").addEventListener("click", (e) => {
+      const ov = document.getElementById("detOverlay");
+      const hidden = ov.style.display === "none";
+      ov.style.display = hidden ? "block" : "none";
+      e.target.textContent = `OVERLAY: ${hidden ? "ON" : "OFF"}`;
+    });
+
+    // 8. Workspace (Sequencer / Kanban / Editor)
+    function switchWsTab(tab) {
+      ["sequencer", "kanban", "editor"].forEach(t => {
+        document.getElementById(`ws-pane-${t}`).style.display = t === tab ? "block" : "none";
+      });
+      document.querySelectorAll("#wsModeTabs .ctrl-btn").forEach(b => b.classList.toggle("active", b.dataset.wsTab === tab));
+      document.querySelectorAll("#wsFileTree .tree-item").forEach(i => i.classList.toggle("active", i.dataset.wsTab === tab));
+    }
+    document.getElementById("wsModeTabs").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-ws-tab]");
+      if (b) switchWsTab(b.dataset.wsTab);
+    });
+    document.getElementById("wsFileTree").addEventListener("click", (e) => {
+      const i = e.target.closest("[data-ws-tab]");
+      if (i) switchWsTab(i.dataset.wsTab);
+    });
+
+    // Sequencer Matrix
+    const CHANNELS = ["CH.01", "CH.02", "CH.03", "CH.04"];
+    let seqState = [
+      [1,0,0,1,0,0,1,0,0,0,1,0],
+      [0,0,1,0,0,1,0,0,1,0,0,0],
+      [1,0,1,0,1,0,1,0,1,0,1,0],
+      [0,0,0,0,1,0,0,0,0,1,0,0]
+    ];
+    function renderSequencer() {
+      const grid = document.getElementById("seqGrid");
+      grid.innerHTML = CHANNELS.map((ch, r) => `
+        <div class="seq-row">
+          <span style="font-size:10.5px; color:var(--ink-secondary);">${ch}</span>
+          ${seqState[r].map((v, c) => `<button type="button" class="seq-cell ${v ? "on" : ""}" data-r="${r}" data-c="${c}"></button>`).join("")}
+        </div>
+      `).join("");
+      const activeCnt = seqState.flat().filter(Boolean).length;
+      document.getElementById("inspNodes").textContent = `${String(activeCnt).padStart(2, "0")} / 48`;
+    }
+    document.getElementById("seqGrid").addEventListener("click", (e) => {
+      const cell = e.target.closest(".seq-cell");
+      if (!cell) return;
+      const r = Number(cell.dataset.r), c = Number(cell.dataset.c);
+      seqState[r][c] = seqState[r][c] ? 0 : 1;
+      renderSequencer();
+    });
+    document.getElementById("wsRandomBtn").addEventListener("click", () => {
+      seqState = seqState.map(row => row.map(() => (Math.random() > 0.72 ? 1 : 0)));
+      renderSequencer();
+    });
+    document.getElementById("wsClearBtn").addEventListener("click", () => {
+      seqState = seqState.map(row => row.map(() => 0));
+      renderSequencer();
+    });
+    document.getElementById("bpmSlider").addEventListener("input", (e) => {
+      document.getElementById("inspBpm").textContent = `${e.target.value} BPM`;
+    });
+
+    // Swiss Kanban
+    const TASKS = [
+      { id: "TSK-01", title: "1px Hairline 토큰 문서화", stage: 0, prio: true },
+      { id: "TSK-02", title: "Auth 터미널 키보드 포커스 검수", stage: 0, prio: false },
+      { id: "TSK-03", title: "Dashboard 24H/30D SVG 차트 연동", stage: 1, prio: true },
+      { id: "TSK-04", title: "Detail 페이지 인쇄 스타일(@media print)", stage: 1, prio: false },
+      { id: "TSK-05", title: "Off-White / Charcoal Invert 대비 검증", stage: 2, prio: false }
+    ];
+    const STAGES = ["01 / QUEUE", "02 / IN PROGRESS", "03 / VERIFIED"];
+    function renderKanban() {
+      document.getElementById("kanbanBoard").innerHTML = STAGES.map((st, idx) => `
+        <div class="cell kanban-col">
+          <div class="mono" style="display:flex; justify-content:space-between; font-size:10.5px; padding-bottom:8px; border-bottom:1px solid var(--line-hairline);">
+            <span class="spec-label">${st}</span>
+            <span style="color:var(--ink-muted);">${TASKS.filter(t => t.stage === idx).length}</span>
+          </div>
+          ${TASKS.filter(t => t.stage === idx).map(t => `
+            <div class="kanban-card" data-task="${t.id}">
+              <div class="mono" style="display:flex; justify-content:space-between; font-size:10px; color:var(--ink-muted);">
+                <span>${t.id}</span>
+                ${t.prio ? `<span class="signal-dot"></span>` : `<span>STD</span>`}
+              </div>
+              <div style="font-size:12.5px; font-weight:500;">${t.title}</div>
+            </div>
+          `).join("")}
+        </div>
+      `).join("");
+    }
+    document.getElementById("kanbanBoard").addEventListener("click", (e) => {
+      const card = e.target.closest("[data-task]");
+      if (!card) return;
+      const t = TASKS.find(x => x.id === card.dataset.task);
+      t.stage = (t.stage + 1) % 3;
+      renderKanban();
+    });
+
+    // Live Spec Editor Stats
+    const editorEl = document.getElementById("wsEditor");
+    function updateEditorStats() {
+      const lines = editorEl.value.split("\n").length;
+      document.getElementById("editorStats").textContent = `${lines} LINES · ${editorEl.value.length} CHARS`;
+    }
+    editorEl.addEventListener("input", updateEditorStats);
+
+    // 9. Global Live Clock & Landing Waveform
+    const startTs = Date.now();
+    setInterval(() => {
+      const sec = Math.floor((Date.now() - startTs) / 1000);
+      const pad = n => String(n).padStart(2, "0");
+      document.getElementById("liveTimer").textContent = `T+${pad(Math.floor(sec/3600))}:${pad(Math.floor((sec%3600)/60))}:${pad(sec%60)}`;
+    }, 1000);
+
+    let lx = 0, ly = 0, vel = 1.6, phase = 0;
+    window.addEventListener("pointermove", (e) => {
+      document.getElementById("landingCoords").textContent = `POS ${String(Math.round(e.clientX)).padStart(4,"0")}, ${String(Math.round(e.clientY)).padStart(4,"0")}`;
+      vel = Math.min(12, vel + Math.hypot(e.clientX - lx, e.clientY - ly) * 0.06);
+      lx = e.clientX; ly = e.clientY;
+    });
+    function tickWave() {
+      phase += 0.12; vel = Math.max(1.2, vel * 0.94);
+      let d = "M 0 16";
+      for (let x = 0; x <= 400; x += 8) {
+        const y = 16 + Math.sin(x * 0.055 + phase) * vel * Math.sin((x / 400) * Math.PI);
+        d += ` L ${x} ${y.toFixed(1)}`;
+      }
+      document.getElementById("landingWave").setAttribute("d", d);
+      requestAnimationFrame(tickWave);
+    }
+
+    // Init all views
+    renderDashChart("24H");
+    renderIndexList();
+    renderDetail("01");
+    renderSequencer();
+    renderKanban();
+    updateEditorStats();
+    tickWave();
+  </script>
+</body>
+</html>

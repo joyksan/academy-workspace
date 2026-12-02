@@ -1,0 +1,58 @@
+{
+  "name": "academy-staff-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "next build --webpack && tsc -p tsconfig.api.json && node scripts/notices.mjs",
+    "start": "node --env-file=.env.local dist/server/start.js",
+    "dev": "next dev --webpack -H 127.0.0.1 -p 4328",
+    "test": "tsc -p tsconfig.api.json && node --env-file=.env.local --test dist/server/api.test.js",
+    "db:up": "node scripts/database.mjs",
+    "db:migrate": "tsc -p tsconfig.api.json && node scripts/migrate.mjs",
+    "demo:academy": "node scripts/academy-demo.mjs",
+    "test:ui": "node tests/browser.mjs",
+    "test:school": "tsc -p tsconfig.api.json && node scripts/check-school.mjs",
+    "test:school:restore": "tsc -p tsconfig.api.json && node scripts/check-school.mjs --restore",
+    "test:school:phase3:ui": "node scripts/check-school.mjs --phase3-browser",
+    "test:school:phase4:ui": "node scripts/check-school.mjs --phase4-browser",
+    "test:school:phase2:ui": "node scripts/check-school.mjs --phase2-browser",
+    "test:school:ui": "node scripts/check-school.mjs --browser"
+  },
+  "dependencies": {
+    "@fastify/static": "10.1.12",
+    "@floating-ui/dom": "1.8.0",
+    "@nestjs/common": "12.6.0",
+    "@nestjs/core": "12.6.0",
+    "@nestjs/platform-fastify": "12.6.0",
+    "@pdf-lib/fontkit": "1.1.1",
+    "@radix-ui/react-select": "2.4.1",
+    "@tanstack/react-query": "5.108.4",
+    "@tanstack/react-table": "8.21.3",
+    "better-auth": "1.7.28",
+    "fastify": "5.12.8",
+    "jose": "6.2.18",
+    "lucide-react": "1.70.0",
+    "next": "16.4.6",
+    "pdf-lib": "1.17.1",
+    "pg": "8.16.3",
+    "react": "19.3.1",
+    "react-aria-components": "1.22.1",
+    "react-dom": "19.3.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "sharp": "0.35.5",
+    "write-excel-file": "4.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "playwright": "1.60.0",
+    "typescript": "5.9.3"
+  }
+}

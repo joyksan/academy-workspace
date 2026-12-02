@@ -1,0 +1,18 @@
+.menu {
+  display: grid;
+  width: min(12rem, calc(100vw - 16px));
+  padding: 4px;
+}
+.menu a {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 10px;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: var(--radius-control);
+}
+.menu a:hover,
+.menu a:focus-visible {
+  background: var(--hover);
+}

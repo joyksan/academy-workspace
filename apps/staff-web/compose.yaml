@@ -1,0 +1,19 @@
+name: academy-workspace-local
+services:
+  db:
+    image: postgres:16@sha256:f9a7b9ebf6f56201f949db745e47bc423c0f0f8294bafe991cc10bf74b029657
+    environment:
+      POSTGRES_DB: staff_prototype
+      POSTGRES_USER: staff_owner
+      POSTGRES_PASSWORD: ${STAFF_OWNER_PASSWORD:?}
+    ports:
+      - "127.0.0.1:55447:5432"
+    volumes:
+      - staff_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U staff_owner -d staff_prototype"]
+      interval: 2s
+      timeout: 3s
+      retries: 25
+volumes:
+  staff_data:

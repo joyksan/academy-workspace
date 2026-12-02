@@ -1,0 +1,318 @@
+/* Shared Form Primitives (Field, AmountInput, Switch, Spinner, SettingsSection, SettingsRow) */
+
+.staff-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  scroll-margin-top: 72px;
+}
+.staff-field-label {
+  display: block;
+  font-size: var(--text-md);
+  font-weight: 500;
+  color: var(--text);
+}
+.staff-field input:not([type='checkbox'], [type='radio']),
+.staff-field textarea {
+  width: 100%;
+  min-width: 0;
+  min-block-size: var(--field-height);
+  padding: 4px var(--field-inset);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 400;
+}
+.staff-field input:not([type='checkbox'], [type='radio']):hover,
+.staff-field textarea:hover {
+  border-color: var(--toolbar-border-hover);
+}
+.staff-field [aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.staff-field-message {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 18px;
+}
+.staff-field-message.is-reserved {
+  min-height: 18px;
+}
+.staff-field-message.is-desc {
+  color: var(--muted);
+}
+.staff-field-message.is-error {
+  color: var(--danger);
+}
+
+/* Align horizontal grid forms (.billing-form .consult-label, .registration-form .filter-field) */
+.billing-form .staff-field.consult-label,
+.registration-form .staff-field.filter-field {
+  grid-template-columns: var(--field-label-width, 5.5rem) minmax(0, 1fr);
+  column-gap: 8px;
+  row-gap: 2px;
+  align-items: start;
+}
+.billing-form .staff-field.consult-label > .staff-field-label,
+.registration-form .staff-field.filter-field > .staff-field-label {
+  grid-column: 1;
+  grid-row: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--field-height);
+  font-weight: 600;
+}
+.billing-form .staff-field.consult-label > :nth-child(2),
+.registration-form .staff-field.filter-field > :nth-child(2) {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: stretch;
+  width: 100%;
+}
+.billing-form .staff-field.consult-label > .staff-field-message,
+.registration-form .staff-field.filter-field > .staff-field-message {
+  grid-column: 2;
+  grid-row: 2;
+}
+.billing-form .staff-field.consult-label > .staff-field-message:has(~ *),
+.billing-form .staff-field.consult-label > .staff-field-message.is-reserved {
+  margin-top: 1px;
+}
+
+.amount-input-wrap {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.amount-input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.amount-input[readonly] {
+  background: var(--inset);
+  color: var(--secondary);
+}
+.amount-reading {
+  display: block;
+  min-height: 18px;
+  line-height: 18px;
+  font-size: var(--text-xs);
+  color: var(--muted);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.staff-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  cursor: pointer;
+  user-select: none;
+  scroll-margin-top: 72px;
+}
+.staff-switch input[type='checkbox'] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.staff-switch-track {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--control);
+  pointer-events: none;
+  transition: background-color 120ms ease;
+}
+.staff-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--surface);
+  pointer-events: none;
+  transition: transform 120ms ease;
+}
+.staff-switch input:checked + .staff-switch-track {
+  background: var(--primary);
+}
+.staff-switch input:checked + .staff-switch-track .staff-switch-thumb {
+  background: var(--on-primary);
+  transform: translateX(14px);
+}
+.staff-switch input:focus-visible + .staff-switch-track {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.staff-switch input:disabled + .staff-switch-track {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.staff-switch-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.staff-switch-label {
+  font-size: var(--text-md);
+  color: var(--text);
+}
+.staff-switch-desc {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.staff-spinner {
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  animation: staff-spin 0.7s linear infinite;
+}
+@keyframes staff-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Standardized Settings Sections & Rows */
+.settings-section {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.settings-section-head {
+  display: grid;
+  gap: 4px;
+}
+.settings-section-head h2 {
+  margin: 0;
+  font: var(--type-record-title);
+  color: var(--text);
+}
+.settings-section-head p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--secondary);
+}
+.settings-group {
+  min-width: 0;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  overflow: hidden;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 12px 16px;
+  min-height: 48px;
+}
+.settings-group > .settings-row + .settings-row,
+.settings-group > .settings-subblock {
+  border-top: 1px solid var(--divider);
+}
+.settings-row-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.settings-row-title {
+  font-size: var(--text-md);
+  font-weight: 500;
+  color: var(--text);
+}
+.settings-row-desc {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.settings-row-control {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.settings-row-control .staff-select {
+  min-inline-size: 11rem;
+}
+.settings-subblock {
+  padding: 14px 16px;
+  background: var(--surface);
+  display: grid;
+  gap: 12px;
+}
+.deposit-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 10px 14px;
+}
+.settings-section-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.settings-inline-form {
+  display: grid;
+  gap: 18px;
+}
+.settings-inline-form .settings-section-actions > button {
+  min-height: var(--field-height);
+  padding-inline: 14px;
+}
+@media (max-width: 560px) {
+  .deposit-fields-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings-row {
+    flex-wrap: wrap;
+  }
+  .settings-row-control {
+    margin-left: auto;
+  }
+}
+@media (pointer: coarse) {
+  .staff-switch {
+    min-height: 44px;
+  }
+  .settings-row {
+    min-height: 56px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .staff-switch-track,
+  .staff-switch-thumb,
+  .staff-spinner {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .staff-switch-track {
+    border: 1px solid ButtonText;
+  }
+  .staff-switch-thumb {
+    background: ButtonText;
+  }
+}

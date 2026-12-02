@@ -1,0 +1,16 @@
+.DS_Store
+node_modules/
+.next/
+out/
+dist/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.env*
+!.env.example
+!.env.*.example
+.db-owner.env
+.staff-accounts.env
+.local/
+*.dump
+*.sql.gz

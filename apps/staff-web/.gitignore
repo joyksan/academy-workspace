@@ -1,0 +1,10 @@
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env.local
+.db-owner.env
+.staff-accounts.env
+.env
+.env.lock
+.env.account-tmp-*

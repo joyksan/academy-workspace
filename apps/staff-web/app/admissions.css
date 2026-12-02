@@ -1,0 +1,142 @@
+.phase-toolbar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1rem;
+  flex-wrap: wrap;
+}
+.inquiry-board {
+  display: flex;
+  gap: 0.7rem;
+  align-items: stretch;
+  overflow: auto;
+  padding: 1rem;
+}
+.inquiry-board > section {
+  flex: 1 0 12rem;
+  width: 12rem;
+  background: var(--surface);
+  padding: 0.6rem;
+  border: 1px solid var(--divider);
+  border-radius: 0.5rem;
+}
+.inquiry-board h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 1rem;
+  margin: 0.3rem 0 0.65rem;
+}
+.inquiry-card {
+  display: grid;
+  gap: 0.3rem;
+  width: 100%;
+  margin: 0.25rem 0;
+  padding: 0.65rem;
+  text-align: start;
+  background: var(--surface);
+  color: inherit;
+  border: 1px solid var(--divider);
+  border-radius: 0.4rem;
+}
+.inquiry-board .inquiry-card > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.inquiry-card:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+.inquiry-card[aria-current='true'] {
+  background: var(--selected);
+}
+.inquiry-panel .desk-frame-body {
+  overflow-wrap: anywhere;
+}
+.phase-form fieldset,
+.inquiry-student-options {
+  border: 0;
+  min-width: 0;
+  padding: 0.5rem 0;
+  display: grid;
+  gap: 0.7rem;
+}
+.phase-form label,
+.inquiry-student-options > label {
+  display: grid;
+  gap: 0.25rem;
+}
+.phase-form label:has(> input[type='radio']),
+.inquiry-student-options > label {
+  display: flex;
+  align-items: center;
+}
+.phase-form input:not([type='radio']),
+.phase-form textarea {
+  width: 100%;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--divider);
+  border-radius: 0.3rem;
+  padding: 0.5rem;
+}
+.inquiry-list {
+  padding: 0;
+}
+.inquiry-list .inquiry-card {
+  align-items: center;
+  min-height: var(--row-height);
+  margin: 0;
+  padding: 0 var(--field-inset);
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  border-radius: 0;
+}
+@media (pointer: coarse) {
+  .inquiry-panel .desk-frame-body button,
+  .phase-toolbar button,
+  .phase-form input:not([type='radio']),
+  .inquiry-panel label:has(> input[type='radio']) {
+    min-height: 44px;
+  }
+}
+
+.inquiry-columns,
+.inquiry-list .inquiry-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 0.9fr);
+  gap: 0.3rem;
+}
+.inquiry-columns {
+  background: var(--surface);
+  color: var(--secondary);
+  border-bottom: 1px solid var(--divider);
+  padding: 0.35rem var(--field-inset);
+  font-size: var(--text-sm);
+}
+.inquiry-list .inquiry-card > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.level-test-disclosure {
+  margin-block: 0.75rem;
+}
+.exam-entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.exam-entries > li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-block: 0.5rem;
+  border-bottom: 1px solid var(--divider);
+}
+.exam-entries > li > .button {
+  margin-inline-start: auto;
+}

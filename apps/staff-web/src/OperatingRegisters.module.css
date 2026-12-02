@@ -1,0 +1,79 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--divider);
+}
+.toolbar button {
+  max-width: 100%;
+  white-space: nowrap;
+}
+.studentRegisterEntry {
+  padding: 16px 14px;
+}
+.locations {
+  display: block;
+}
+.locations summary {
+  width: fit-content;
+  cursor: pointer;
+}
+.form,
+.filterForm {
+  display: grid;
+  align-items: start;
+  gap: 12px 16px;
+  min-width: 0;
+}
+.form fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  align-items: start;
+  gap: 12px 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.form label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+.form :is(input, select) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.form fieldset > p,
+.form label:has([name='address'], [name='reason']) {
+  grid-column: 1 / -1;
+}
+.form > button {
+  justify-self: start;
+}
+.form p,
+.filterForm p {
+  margin: 0;
+}
+.form p[role='alert'],
+.filterForm p[role='alert'] {
+  color: var(--danger);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}

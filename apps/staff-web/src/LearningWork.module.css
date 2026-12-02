@@ -1,0 +1,175 @@
+.workspace {
+  flex: 1;
+  --lesson-rail: clamp(176px, 16vw, 214px);
+  display: grid;
+  grid-template-columns: var(--lesson-rail) minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+.navigation {
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 14px 10px;
+  border-right: 1px solid var(--divider);
+}
+.navigation h2 {
+  margin: 0 0 6px 4px;
+  font-size: var(--text-sm);
+  color: var(--secondary);
+  font-weight: 600;
+}
+.navigation :global(.staff-select),
+.navigation :global(.select-trigger) {
+  width: 100%;
+  max-width: 100%;
+}
+.navigation :global(.select-trigger),
+.itemBar :global(.select-trigger) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.classField,
+.sessionField,
+.content {
+  min-width: 0;
+}
+.content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.sessions {
+  max-height: calc(100dvh - 200px);
+  overflow-y: auto;
+  display: grid;
+  gap: 2px;
+}
+.sessions button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: var(--radius-control);
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sessions button small {
+  color: var(--secondary);
+  font-size: var(--text-xs);
+}
+.sessions button:hover,
+.queue button:hover {
+  background: var(--hover);
+}
+.sessions button[aria-current='true'],
+.queue button[aria-pressed='true'] {
+  background: var(--selected);
+  color: var(--text);
+  font-weight: 600;
+}
+.compactSessions {
+  display: none;
+}
+.lessonHeader,
+.itemBar,
+.queue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 14px;
+  min-width: 0;
+  flex: none;
+}
+.lessonHeader {
+  justify-content: space-between;
+  padding-block: 13px;
+  border-bottom: 1px solid var(--divider);
+}
+.lessonHeader h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.lessonHeader p {
+  margin: 3px 0 0;
+  color: var(--secondary);
+  font-size: var(--text-sm);
+}
+.lessonHeader button,
+.itemBar button,
+.queue button {
+  white-space: nowrap;
+}
+.itemBar :global(.staff-select),
+.itemBar :global(.select-trigger) {
+  max-width: 100%;
+}
+.queue {
+  padding-top: 0;
+  gap: 2px 4px;
+  border-bottom: 1px solid var(--divider);
+}
+.queue button {
+  min-height: 27px;
+  padding: 3px 7px;
+  border-radius: var(--radius-control);
+  color: var(--secondary);
+  font-size: var(--text-md);
+}
+.queue button span {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  .itemBar {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .itemBar :global(.staff-select) {
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+  .itemBar :global(.select-trigger) {
+    width: 100%;
+  }
+  .itemBar :global(.list-load-status) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-inline-size: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .workspace {
+    display: flex;
+    flex-direction: column;
+  }
+  .content {
+    flex: 1;
+  }
+  .navigation {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px;
+    border-right: 0;
+    border-bottom: 1px solid var(--divider);
+  }
+  .sessions {
+    display: none;
+  }
+  .compactSessions {
+    display: block;
+  }
+  .lessonHeader,
+  .itemBar,
+  .queue {
+    padding-inline: 8px;
+  }
+}

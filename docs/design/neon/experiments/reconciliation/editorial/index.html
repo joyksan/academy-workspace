@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko" data-theme="light" data-signal="blue">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>수납 대사 · 학원 A</title>
+  <link rel="stylesheet" href="editorial.css">
+  <script defer src="../seed.js"></script>
+  <script defer src="editorial.js"></script>
+</head>
+<body>
+  <div class="sky-ribbon" data-atmosphere="ribbon" aria-hidden="true"></div>
+  <header>
+    <div class="masthead">
+      <div class="identity">
+        <div class="folio" data-numeric id="period"></div>
+        <div><div class="byline" id="byline"></div><h1>수납 대사</h1></div>
+      </div>
+      <button class="sky" data-role="kst-sky" aria-haspopup="dialog">
+        <span class="sky-time"><span class="sky-preview" hidden>프리뷰</span><b data-numeric id="clock"></b><span class="chips" aria-hidden="true"><span class="sky-chip" data-atmosphere="ribbon"></span><span class="sky-chip" data-atmosphere="ribbon"></span><span class="sky-chip" data-atmosphere="ribbon"></span><span class="sky-chip" data-atmosphere="ribbon"></span></span></span>
+        <span class="sky-band" id="sky-band"></span><span id="cutoff"></span>
+      </button>
+    </div>
+    <section class="summary" aria-labelledby="summary-title">
+      <div class="section-line"><h2 id="summary-title"><span class="label">SUMMARY</span> 당월 처리 현황</h2><span id="overall" data-numeric></span></div>
+      <div class="cards" id="cards"></div>
+    </section>
+    <nav class="tracks" aria-label="대사 업무" id="tracks"></nav>
+    <div class="tools">
+      <label class="search"><span aria-hidden="true">⌕</span><input data-role="search-input" aria-label="원장 검색" placeholder="전표번호, 이름, 거래번호 검색" autocomplete="off"><kbd>/</kbd></label>
+      <button data-action="filter-exception" aria-pressed="false">예외만</button>
+      <div class="utilities">
+        <button data-action="theme" aria-pressed="false">테마: 라이트</button>
+        <button data-action="signal" aria-pressed="false">강조: 블루</button>
+        <button data-action="print">인쇄</button><button data-action="open-palette" aria-haspopup="dialog" aria-label="명령 검색">⌘K</button>
+      </div>
+    </div>
+  </header>
+  <main class="workspace">
+    <section data-role="ledger" aria-labelledby="ledger-title">
+      <div class="ledger-head"><div><span class="label" id="ledger-index"></span><h2 id="ledger-title"></h2></div><div id="ledger-total"></div></div>
+      <div class="ledger-tools"><span class="label">LEDGER</span><span id="count" data-numeric></span><div id="bulk" hidden><span id="bulk-count"></span><button data-action="bulk">일괄 확정</button></div><span id="toolbar-date-sort"></span><span class="unit">단위 원</span></div>
+      <div class="columns" id="columns"></div>
+      <div class="print-only print-columns"><span>전표번호</span><span>일자</span><span>대상 / 가맹점</span><span>금액</span><span>예외 / 차액</span><span>상태</span></div>
+      <div id="entries"></div>
+      <div data-role="empty-state" hidden><h3 id="empty-title"></h3><button data-action="reset">전체 보기</button></div>
+      <div class="print-only signatures"><strong>작성자: 오세린</strong><span>담당 확인</span><span>원장 결재</span><span id="print-time"></span></div>
+    </section>
+    <button class="veil" aria-label="전표 닫기" data-action="close-overlay" tabindex="-1" hidden></button>
+    <aside data-role="inspector" data-presentation="drawer" data-open="false" data-empty="true" aria-label="전표 상세" hidden>
+      <div class="voucher-nav"><span class="label">VOUCHER</span><button data-action="prev-record">← 이전</button><button data-action="next-record">다음 →</button><button data-action="close-drawer" aria-label="전표 닫기">닫기 ×</button></div>
+      <div class="voucher-scroll" id="voucher-body"></div>
+      <div class="voucher-foot"><div role="alert" hidden></div><div id="commit-line"><span id="voucher-state"></span><button data-action="submit-command"></button></div></div>
+    </aside>
+  </main>
+  <footer class="footline"><span id="snapshot"></span><span role="status" id="notice"></span></footer>
+  <dialog role="dialog" data-role="command-palette" aria-labelledby="palette-title">
+    <div class="dialog-head"><h2 id="palette-title">명령 검색</h2><button data-action="close-palette" aria-label="명령 창 닫기">닫기 ×</button></div>
+    <input id="command-search" aria-label="명령 또는 전표 검색" placeholder="명령, 시간대, 전표 검색" autocomplete="off"><div id="commands"></div>
+  </dialog>
+  <dialog role="alertdialog" id="guard" aria-labelledby="guard-title" aria-describedby="guard-message">
+    <h2 id="guard-title">저장하지 않은 변경사항</h2><p id="guard-message">나가면 작성 중인 내용이 사라집니다.</p>
+    <div class="dialog-actions"><button data-action="stay" autofocus>계속 작성</button><button data-action="discard">버리고 나가기</button></div>
+  </dialog>
+</body>
+</html>

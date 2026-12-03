@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko" data-theme="light" data-signal="blue">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>수납 대사 · 학원 A</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="workbench.css">
+  <script src="../seed.js"></script>
+  <script defer src="workbench.js"></script>
+</head>
+<body>
+  <header>
+    <div class="utility">
+      <div class="identity"><svg viewBox="0 0 26 26" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M1 2h6v22H1zM10 2h15v5H10zM10 10h10v5H10zM10 18h15v6H10z"/></svg><strong id="academy"></strong><span class="slash">/</span><span>수납 관리</span></div>
+      <div class="tools"><span class="stamp" data-numeric id="as-of"></span><button id="theme" aria-label="화면 명암 전환" title="화면 명암 전환 (I)"><span class="invert-icon"></span><span>명암</span><kbd>I</kbd></button><button id="signal" aria-label="강조색 전환" title="강조색 전환 (C)"><span class="color-icon"></span><span>강조색</span><kbd>C</kbd></button></div>
+    </div>
+    <div class="mast grid">
+      <section class="headline"><div class="period">회계 기간 <span data-numeric id="period"></span></div><h1>수납 대사</h1></section>
+      <section class="meter"><div class="axis"><span>TELEMETRY ·</span> 당월 대사율</div><div class="dial"><svg id="arc" data-telemetry="header-arc" viewBox="0 0 112 64" role="img"></svg><div><div id="pct" data-numeric></div><span id="rate-caption"></span></div></div></section>
+      <section class="queues" aria-label="예외 전표 바로가기" id="queues"></section>
+    </div>
+  </header>
+  <nav class="modes grid" id="modes" aria-label="대사 업무"></nav>
+  <main class="workspace grid">
+    <section class="ledger" aria-labelledby="list-title">
+      <div class="list-tools"><div class="section-title"><h2 id="list-title"></h2><span class="count" data-numeric id="list-count"></span></div>
+        <div class="filters"><label class="search"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"><circle cx="6.5" cy="6.5" r="4.5"/><path d="m10 10 4 4"/></svg><input type="search" aria-label="전표 검색" placeholder="이름·전표 검색" data-role="search-input"><kbd>/</kbd></label><button class="filter" data-action="filter-exception" aria-pressed="false"><span aria-hidden="true">◈</span> 예외만</button></div>
+      </div>
+      <div class="table-scroll" tabindex="-1"><table><caption id="caption" class="sr-only"></caption><colgroup><col class="col-date"><col class="col-party"><col class="col-money"><col class="col-diff"><col class="col-status"></colgroup><thead></thead><tbody></tbody></table><div data-role="empty-state" hidden>일치하는 전표가 없습니다.</div></div>
+      <div class="ledger-total" id="totals"></div>
+    </section>
+    <section class="inspector" data-role="inspector" data-record-id="" data-empty="true" aria-label="전표 대조">
+      <div class="ins-head"><h2 class="axis"><span>INSPECTOR ·</span> 전표 대조</h2><span id="ins-id" data-numeric></span></div>
+      <div class="ins-scroll"><div id="detail"></div></div>
+      <div class="command" hidden><div role="alert" hidden></div><div role="status" aria-live="polite"></div><button type="submit" form="edit" data-action="submit-command"></button></div>
+    </section>
+  </main>
+  <footer><span id="operator"></span><div><kbd>1/2/3</kbd> 업무 전환 <kbd>J/K</kbd> 행 이동 <kbd>ENTER</kbd> 전표 선택 <kbd>ESC</kbd> 목록 복귀</div></footer>
+  <dialog role="alertdialog" aria-labelledby="guard-title" aria-describedby="guard-text"><h2 id="guard-title">저장하지 않은 변경사항</h2><p id="guard-text">나가면 작성 중인 내용이 사라집니다.</p><div class="dialog-actions"><button id="stay" autofocus>계속 작성</button><button id="leave">버리고 나가기</button></div></dialog>
+</body>
+</html>

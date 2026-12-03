@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko" data-theme="light" data-signal="blue">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>수납 대사 · 학원 A</title>
+  <link rel="stylesheet" href="instrument.css">
+  <script src="../seed.js"></script>
+  <script src="instrument.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="brand"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28"><path fill="currentColor" d="M2 24V14L11 5v10zm10 0V14l9-9v10zm10 0v-8l5-5v8z"/></svg><strong id="academy"></strong></div>
+  <span class="crumb">재무 업무 <i>/</i> 수납 대사</span>
+  <section class="summary" aria-label="당월 대사율"><small class="index">TELEMETRY</small><h2>당월 대사율</h2><div id="progress"></div><div id="queues"></div></section>
+  <span class="top-date mono" id="asof"></span>
+  <button class="theme" id="theme" aria-label="화면 테마 전환" title="화면 테마 전환 (I)">◐</button>
+</header>
+<div class="sheet">
+  <section class="spine" aria-label="대사 개요">
+    <div class="identity"><small class="index">RECONCILIATION</small><h1>수납 대사</h1><span class="period mono" id="period"></span></div>
+    <nav id="modes" aria-label="대사 업무"></nav>
+    <div id="exposure" class="exposure"></div>
+    <div class="keymap"><h2>단축키</h2><p><kbd>1/2/3</kbd>업무 전환</p><p><kbd>/</kbd>검색</p><p><kbd>J/K</kbd>전표 이동</p><p><kbd>ENTER</kbd>선택</p><p><kbd>ESC</kbd>목록 복귀</p><p><kbd>I</kbd>테마 전환</p></div>
+  </section>
+  <main>
+    <div class="heading"><div><small class="index" id="section-index"></small><h2 id="section-title"></h2></div>
+      <div class="tools"><label class="search"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><path d="m10 10 4.5 4.5"/></svg><input data-role="search-input" aria-label="원장 검색" placeholder="이름·전표 검색" autocomplete="off"><kbd>/</kbd></label><button data-action="filter-exception" aria-pressed="false">◈ 예외만</button></div>
+    </div>
+    <section class="folio" aria-labelledby="list-heading">
+      <div class="rule-title"><h3 id="list-heading"></h3><span class="muted" id="list-unit"></span></div>
+      <div id="line-legend" hidden></div>
+      <div id="records"></div>
+      <div data-role="empty-state" hidden>조건에 맞는 전표가 없습니다. 검색어나 예외 필터를 확인해 주세요.</div>
+    </section>
+    <section data-role="inspector" data-empty="true" aria-label="전표 대조"></section>
+    <p id="result" role="status" aria-live="polite"></p>
+  </main>
+</div>
+<dialog role="alertdialog" aria-labelledby="dialog-title" aria-describedby="dialog-copy"><h2 id="dialog-title">저장하지 않은 변경사항</h2><p id="dialog-copy">나가면 작성 중인 내용이 사라집니다.</p><div><button id="stay" autofocus>계속 작성</button><button id="leave">버리고 나가기</button></div></dialog>
+</body>
+</html>

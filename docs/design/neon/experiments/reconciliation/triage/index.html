@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko" data-theme="light" data-signal="blue">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>수납 대사 전표 · 학원 A</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="proof.css">
+  <script src="../seed.js"></script>
+  <script defer src="proof.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="identity">
+      <svg aria-hidden="true" width="34" height="36" viewBox="0 0 34 36" fill="currentColor"><path d="M0 1h5v34H0zM8 1h2v34H8zM13 1h6v34h-6zM22 1h1v34h-1zM26 1h3v34h-3zM32 1h2v34h-2z"/></svg>
+      <div><small id="academy"></small><h1>수납 대사</h1></div>
+    </div>
+    <div class="queues" id="queues" aria-label="처리할 전표"></div>
+    <div class="rate"><svg data-telemetry="header-arc" role="img" aria-label="당월 대사 진행률" width="54" height="36" viewBox="0 0 54 36">
+      <path d="M3 30a24 24 0 0 1 48 0" fill="none" stroke="var(--line)"/>
+      <path id="arc" d="M3 30a24 24 0 0 1 48 0" pathLength="100" fill="none" stroke="var(--signal)"/>
+      <path id="needle" d="M27 30h-19" stroke="currentColor"/>
+    </svg><div><small>당월 대사율 <span data-numeric id="fraction"></span></small><strong id="rate" data-numeric></strong></div></div>
+    <div class="preferences">
+      <button id="theme" title="화면 명암 전환 (I)" aria-label="화면 명암 전환"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor"/><path d="M9 2.5a6.5 6.5 0 0 1 0 13Z" fill="currentColor"/></svg></button>
+      <button id="signal" title="강조색 전환 (C)" aria-label="강조색 전환"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="var(--signal)" d="m9 1 8 8-8 8-8-8z"/></svg></button>
+    </div>
+  </header>
+  <section class="index" aria-label="대사 전표 색인">
+    <div class="toolbar">
+      <nav aria-label="대사 업무" id="modes"></nav>
+      <div class="filters"><label class="search"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="6.5" cy="6.5" r="4.5"/><path d="m10 10 4 4"/></svg>
+        <input data-role="search-input" aria-label="전표 검색" placeholder="이름·전표 검색" autocomplete="off"><kbd>/</kbd></label>
+        <button class="filter" data-action="filter-exception" aria-pressed="false"><span aria-hidden="true">◈</span> 예외만</button></div>
+    </div>
+    <div id="strip" aria-label="전표 목록"></div>
+  </section>
+  <main class="desk">
+    <div class="folio">
+      <div class="folio-meta"><span>대사 원장 <i>/</i> <strong id="queue-name"></strong></span><span>회계 기간 <b id="period" data-numeric></b></span></div>
+      <article class="paper" data-role="inspector" data-empty="true" aria-label="전표 대조"></article>
+      <div class="empty" data-role="empty-state" hidden><h2>일치하는 전표가 없습니다.</h2><p>검색어나 예외 조건을 확인하세요.</p><button id="reset">전체 전표 보기</button></div>
+      <footer><span id="actor"></span><span id="asof" data-numeric></span></footer>
+      <p id="result" role="status" aria-live="polite"></p>
+    </div>
+  </main>
+  <dialog role="alertdialog" aria-labelledby="guard-title" aria-describedby="guard-copy"><h2 id="guard-title">저장하지 않은 변경사항</h2><p id="guard-copy">나가면 작성 중인 내용이 사라집니다.</p><div><button id="stay" autofocus>계속 작성</button><button id="discard">버리고 나가기</button></div></dialog>
+</body>
+</html>

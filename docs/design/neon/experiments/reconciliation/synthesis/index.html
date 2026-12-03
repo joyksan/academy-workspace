@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko" data-theme="light" data-signal="blue">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>수납·환불 대사 원장</title>
+  <link rel="stylesheet" href="synthesis.css">
+  <script defer src="../seed.js"></script>
+  <script defer src="synthesis.js"></script>
+</head>
+<body>
+  <div class="horizon" data-atmosphere="ribbon" aria-hidden="true"></div>
+  <div class="workspace">
+    <aside class="rail" aria-label="원장 좌표">
+      <div class="coordinates">
+        <div data-atmosphere="wash" aria-hidden="true"></div>
+        <div class="place">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 7a4 4 0 1 1 8 0M0 8.5h12M4 10.5h4"/></svg>
+          <span id="academy"></span>
+        </div>
+        <strong id="period" data-numeric></strong>
+        <span class="book-title">수납·환불 대사 원장</span>
+      </div>
+      <div class="void">
+        <figure class="progress">
+          <figcaption><span class="index">TELEMETRY</span> 당월 대사율</figcaption>
+          <svg id="eclipse" data-atmosphere data-telemetry="header-arc" viewBox="0 0 152 55" role="img" aria-label="당월 대사율">
+            <path d="M28 50a48 48 0 0 1 96 0" class="faint-stroke"/>
+            <path id="orbit" pathLength="100" d="M28 50a48 48 0 0 1 96 0" fill="none" stroke="var(--atmo-sky)"/>
+            <path d="M3 50h146M76 48v4" class="rule-stroke"/>
+            <path id="eclipse-tick" d="M22 50h11" fill="none" stroke="var(--atmo-eclipse)"/>
+          </svg>
+          <div class="rate"><strong id="rate" data-numeric></strong><span id="fraction" data-numeric></span></div>
+        </figure>
+      </div>
+      <div class="rail-foot">
+        <dl class="keys">
+          <dt>1/2/3</dt><dd>업무 전환</dd><dt>/</dt><dd>원장 검색</dd>
+          <dt>J/K</dt><dd>행 이동</dd><dt>Enter</dt><dd>전표 선택</dd>
+          <dt>Esc</dt><dd>원장 복귀</dd><dt>I / C</dt><dd>테마 / 시그널</dd>
+        </dl>
+        <div id="actor"></div><time id="stamp" data-numeric></time>
+      </div>
+      <div class="seam" data-atmosphere="ribbon" aria-hidden="true"></div>
+    </aside>
+    <main>
+      <header class="command-bar">
+        <nav class="modes" aria-label="대사 업무" id="modes"></nav>
+        <div class="queues" id="queues" aria-label="미처리 전표"></div>
+        <div class="tools">
+          <label class="search"><kbd>/</kbd><input type="search" data-role="search-input" aria-label="현재 원장 검색" placeholder="원장 검색"></label>
+          <button type="button" data-action="filter-exception" aria-pressed="false">예외만</button>
+          <button type="button" id="theme" aria-label="어두운 테마" aria-pressed="false" title="테마 전환 (I)">I</button>
+          <button type="button" id="signal" aria-label="주홍 시그널" aria-pressed="false" title="시그널 전환 (C)">C</button>
+        </div>
+      </header>
+      <div class="plane">
+        <section class="mast" aria-labelledby="title">
+          <div><div class="index" id="index"></div><h1 id="title"></h1></div>
+          <div id="summary"></div>
+          <div class="notch" data-atmosphere="ribbon" aria-hidden="true"></div>
+        </section>
+        <section id="ledger" aria-labelledby="title">
+          <div class="ledger-grid columns" id="columns" aria-hidden="true"></div>
+          <div class="paper">
+            <div id="records" aria-label="전표 목록"></div>
+            <p data-role="empty-state" hidden>검색 조건에 맞는 전표가 없습니다.</p>
+          </div>
+          <div class="ledger-foot"><span id="legend"></span><span id="count" data-numeric></span></div>
+        </section>
+        <section data-role="inspector" data-empty="true" aria-label="전표 대조" tabindex="-1">
+          <div class="bench-edge" data-atmosphere="ribbon" aria-hidden="true"></div>
+          <div id="bench-content"></div>
+        </section>
+        <footer class="result"><span role="status" aria-live="polite"></span><span>가명 원장 · 로컬 미리보기</span></footer>
+      </div>
+    </main>
+  </div>
+  <dialog role="alertdialog" aria-labelledby="guard-title" aria-describedby="guard-detail">
+    <h2 id="guard-title">저장하지 않은 변경사항</h2>
+    <p id="guard-detail">나가면 작성 중인 내용이 사라집니다.</p>
+    <div><button id="stay" autofocus>계속 작성</button><button id="discard">버리고 나가기</button></div>
+  </dialog>
+</body>
+</html>

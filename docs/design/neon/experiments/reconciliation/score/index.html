@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko" data-theme="light" data-signal="blue">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>수납 대사 · 전표 대조</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="score.css">
+  <script src="../seed.js"></script>
+  <script defer src="score.js"></script>
+</head>
+<body>
+<header>
+  <div class="mast">
+    <div class="identity">
+      <svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true" fill="currentColor"><path d="M1 5h19v4H1zm8 9h22v4H9zM1 23h14v4H1z"/></svg>
+      <strong>수납 대사</strong><span id="academy"></span>
+    </div>
+    <span class="period">회계 기간 <b data-numeric id="period"></b></span>
+    <div class="progress">
+      <svg data-telemetry="header-arc" viewBox="0 0 46 28" width="46" height="28" fill="none" stroke-width="2" aria-hidden="true">
+        <path d="M2 24a21 21 0 0 1 42 0" stroke="#82827C"/>
+        <path id="arc" d="M2 24a21 21 0 0 1 42 0" pathLength="100" stroke="var(--arc-signal)"/>
+      </svg>
+      <span>당월 대사율</span><strong data-numeric id="rate"></strong><span data-numeric id="fraction"></span>
+    </div>
+    <div class="settings">
+      <button id="theme" aria-label="명암 전환 (I)" title="명암 전환 (I)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg><kbd>I</kbd></button>
+      <button id="signal" aria-label="강조색 전환 (C)" title="강조색 전환 (C)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 8 8-8 8-8-8z"/><path d="m10 6 4 4-4 4-4-4z" fill="currentColor"/></svg><kbd>C</kbd></button>
+    </div>
+  </div>
+  <div class="controls">
+    <nav id="modes" aria-label="대사 업무"></nav>
+    <div id="queues" aria-label="예외 전표 바로가기"></div>
+    <div class="filters"><label class="search">
+      <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.3 10.3 5 5"/></svg>
+      <input data-role="search-input" aria-label="전표 검색" placeholder="전표 검색" autocomplete="off"><kbd>/</kbd>
+    </label><button data-action="filter-exception" aria-pressed="false">예외만</button></div>
+  </div>
+</header>
+<main>
+  <section id="stage" class="receipt" aria-labelledby="stage-title">
+    <div class="stage-head">
+      <div><div class="index" id="stage-index"></div><h1 id="stage-title"></h1></div>
+      <div id="stage-summary"></div>
+    </div>
+    <div id="column-head" class="track-grid"></div>
+    <div id="score-window">
+      <div id="records" role="group" aria-labelledby="stage-title"></div>
+      <div data-role="empty-state" hidden><strong>조건에 맞는 전표가 없습니다.</strong><span>검색어나 예외 필터를 확인하세요.</span></div>
+    </div>
+    <div class="score-foot"><span id="record-count" data-numeric></span><div id="legend"></div></div>
+  </section>
+  <section data-role="inspector" data-empty="true" aria-label="전표 대조">
+    <div class="deck-head"><h2><span class="index">INSPECTOR</span> 전표 대조</h2><span id="selection" data-numeric></span></div>
+    <div id="detail"></div>
+  </section>
+</main>
+<footer><span id="operator"></span><span id="result" role="status" aria-live="polite"></span><span class="keys"><kbd>J/K</kbd> 행 이동 <kbd>Enter</kbd> 선택 <kbd>Esc</kbd> 목록 복귀</span></footer>
+<dialog role="alertdialog" aria-labelledby="guard-title" aria-describedby="guard-copy">
+  <h2 id="guard-title">저장하지 않은 변경사항</h2><p id="guard-copy">나가면 작성 중인 내용이 사라집니다.</p>
+  <div><button id="stay" autofocus>계속 작성</button><button id="discard">버리고 나가기</button></div>
+</dialog>
+</body>
+</html>

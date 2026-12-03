@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko" data-theme="light" data-signal="vermilion" data-tod="noon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>수납 대사 · 학원 A</title>
+  <link rel="stylesheet" href="editorial-v41.css">
+  <script defer src="../seed.js"></script>
+  <script defer src="editorial-v41.js"></script>
+</head>
+<body>
+  <header>
+    <div class="masthead">
+      <div class="identity"><b class="folio" data-numeric id="month"></b><div><small id="academy"></small><h1>수납 대사</h1></div></div>
+      <div class="overall"><span class="index">SUMMARY</span><span id="rate"></span></div>
+      <button class="clock sky-bay" data-role="kst-sky" data-atmosphere="sky-aperture" aria-haspopup="dialog">
+        <svg class="sky-arc" data-atmosphere aria-hidden="true" viewBox="0 0 560 58" preserveAspectRatio="none"></svg>
+        <span class="sky-bay-left"><b data-numeric id="clock"></b><span class="preview" hidden>[프리뷰]</span></span>
+        <span class="sky-bay-right"><span id="slot"></span><span class="steps" aria-hidden="true"></span></span>
+      </button>
+    </div>
+    <nav class="summary-tabs" aria-label="대사 업무 요약"></nav>
+    <div class="tools">
+      <label class="search"><span aria-hidden="true">⌕</span><input type="text" data-role="search-input" aria-label="원장 검색" placeholder="전표번호, 이름, 거래번호 검색" autocomplete="off"><kbd>/</kbd></label>
+      <button data-action="filter-exception" aria-pressed="false">예외만</button>
+      <div class="utilities"><button data-action="theme">테마: 라이트</button><button data-action="signal">강조: 버밀리온</button><button data-action="print">인쇄</button><button data-action="open-palette" aria-haspopup="dialog">명령 <kbd>⌘K</kbd></button></div>
+    </div>
+  </header>
+  <main class="workspace">
+    <section class="ledger" data-role="ledger" aria-labelledby="ledger-title">
+      <div class="ledger-tools"><span class="index">LEDGER</span><h2 id="ledger-title"></h2><span id="ledger-total"></span><div class="sort-bar" aria-label="원장 정렬"></div></div>
+      <div id="bulk" hidden><span id="bulk-count"></span><span id="bulk-eligibility"></span><button data-action="bulk"></button><button data-action="clear-bulk">선택 해제</button></div>
+      <div class="columns"></div>
+      <div id="entries"></div>
+      <div data-role="empty-state" hidden><h3 id="empty-title"></h3><button data-action="reset">전체 보기</button></div>
+      <div class="print-only print-totals"></div>
+      <div class="print-only signatures"><div id="print-actor"></div><div>담당 확인</div><div>원장 결재</div></div>
+    </section>
+    <button class="veil" hidden data-action="close-overlay" tabindex="-1" aria-label="전표 닫기"></button>
+    <aside data-role="inspector" data-presentation="drawer" data-empty="true" data-open="false" aria-label="전표 상세" hidden>
+      <div class="voucher-nav"><strong id="voucher-id"></strong><button data-action="prev-record">← 이전</button><button data-action="next-record">다음 →</button><button data-action="close-drawer">닫기 ×</button></div>
+      <div class="voucher-scroll"></div>
+      <div class="voucher-foot"><p role="alert" hidden></p><div><span id="voucher-state"></span><button data-action="submit-command"></button></div></div>
+    </aside>
+  </main>
+  <footer><span id="as-of"></span><span role="status" id="notice"></span></footer>
+  <dialog data-role="command-palette" role="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head"><h2 id="dialog-title"></h2><button data-action="close-palette">닫기 ×</button></div>
+    <input id="command-search" aria-label="명령 또는 전표 검색" placeholder="명령, 시간대, 전표 검색" autocomplete="off"><div id="commands"></div>
+  </dialog>
+  <dialog id="guard" role="alertdialog" aria-labelledby="guard-title" aria-describedby="guard-copy">
+    <h2 id="guard-title">저장하지 않은 변경사항</h2><p id="guard-copy">나가면 작성 중인 내용이 사라집니다.</p>
+    <div class="dialog-actions"><button data-action="stay" autofocus>계속 작성</button><button data-action="discard">버리고 나가기</button></div>
+  </dialog>
+</body>
+</html>

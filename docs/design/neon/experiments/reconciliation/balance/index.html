@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko" data-theme="light" data-signal="blue">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>수납 대사 · 차변과 대변</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="../../../../../../apps/staff-web/theme/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="balance.css">
+  <script src="../seed.js"></script>
+  <script src="balance.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="calibration">
+    <div class="rate"><svg data-telemetry="header-arc" viewBox="0 0 34 21" aria-hidden="true"><path class="track" d="M2 18a15 15 0 0 1 30 0"/><path id="arc" class="signal-line" d="M2 18a15 15 0 0 1 30 0" pathLength="100"/></svg><span class="utility-label">당월 대사율</span><strong id="rate" data-numeric></strong></div>
+    <div id="queues" aria-label="미처리·예외 전표"></div>
+    <svg data-telemetry="balance-beam" id="beam" viewBox="0 0 120 36" role="img" aria-label="선택 전표 균형계"><path class="track" d="M4 16h112M10 12v8m100-8v8"/><path class="ink-line" d="m55 29 5-10 5 10zm5 0v7"/><g id="lever"><path class="signal-line" d="M10 16h100m-100-4v8m100-8v8"/></g></svg>
+    <div class="tools"><span id="asof" data-numeric></span><button id="theme" title="화면 명암 전환 (I)" aria-label="화면 명암 전환"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path fill="currentColor" d="M8 2a6 6 0 0 1 0 12Z"/></svg>I</button><button id="signal" title="강조색 전환 (C)" aria-label="강조색 전환"><svg viewBox="0 0 16 16"><path fill="currentColor" d="m8 1 7 7-7 7-7-7Z"/></svg>C</button></div>
+  </div>
+  <div class="mast">
+    <div class="identity"><div><small class="index">RECONCILIATION</small><h1>수납 대사</h1></div><p><span id="academy"></span><br><span id="period" data-numeric></span> 회계 원장</p></div>
+    <nav aria-label="대사 업무">
+      <button data-mode="receipt"><small class="index">01 RECEIPT</small>입금 배분</button>
+      <button data-mode="line"><small class="index">02 SETTLEMENT</small>PG·단말 정산</button>
+      <button data-mode="request"><small class="index">03 REFUND</small>환불 결재</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="face source" aria-labelledby="source-title">
+    <div class="rubric"><h2 id="source-title"><small class="index">DR / SOURCE</small> 차변 · <span id="source-kind"></span></h2><span id="source-id" data-numeric></span></div>
+    <div class="reading" id="source-reading"></div>
+    <div class="ledger-tools"><div class="list-label"><h3>거래 원장</h3><span id="count" data-numeric></span></div>
+      <label class="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="6" r="4"/><path d="m9 9 5 5"/></svg><input data-role="search-input" aria-label="원장 검색" placeholder="이름·전표 검색" autocomplete="off"><kbd>/</kbd></label>
+      <button class="filter" data-action="filter-exception" aria-pressed="false">◈ 예외만</button>
+    </div>
+    <div id="columns" class="columns row-grid"></div>
+    <div class="scroll-ledger"><div id="records"></div><p data-role="empty-state" hidden>일치하는 전표가 없습니다. 검색어나 필터를 확인하세요.</p></div>
+    <div class="subtotal" id="subtotal"></div>
+  </section>
+  <section class="face bench" tabindex="-1" data-role="inspector" data-empty="true" aria-labelledby="bench-title">
+    <div class="rubric"><h2 id="bench-title"><small class="index">CR / TARGET</small> 대변 · <span id="target-kind"></span></h2><span id="target-state"></span></div>
+    <div id="work"></div>
+  </section>
+</main>
+<footer><span id="actor"></span><span><kbd>1/2/3</kbd> 업무 전환　<kbd>/</kbd> 검색　<kbd>J/K</kbd> 행 이동　<kbd>Enter</kbd> 선택　<kbd>Esc</kbd> 원장 복귀</span></footer>
+<dialog role="alertdialog" aria-labelledby="guard-title" aria-describedby="guard-text"><h2 id="guard-title">저장하지 않은 변경사항</h2><p id="guard-text">나가면 작성 중인 내용이 사라집니다.</p><div><button id="stay" autofocus>계속 작성</button><button id="discard">버리고 나가기</button></div></dialog>
+</body>
+</html>

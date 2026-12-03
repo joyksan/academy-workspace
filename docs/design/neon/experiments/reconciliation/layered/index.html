@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko" data-theme="light" data-signal="blue">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>수납·환불 대사</title>
+  <link rel="stylesheet" href="layered.css">
+  <script defer src="../seed.js"></script>
+  <script defer src="layered.js"></script>
+</head>
+<body>
+  <div class="horizon" data-atmosphere="ribbon" aria-hidden="true"></div>
+  <div class="workspace">
+    <aside class="rail" aria-label="당월 대사율">
+      <div class="rail-wash" data-atmosphere="wash" aria-hidden="true"></div>
+      <div class="coordinates">
+        <div class="period" data-numeric><time id="period"></time> · <span id="fraction"></span></div>
+        <strong id="rate" data-numeric></strong>
+        <span id="academy"></span>
+        <svg class="deciles" data-telemetry="decile-meter" width="15" height="83" aria-hidden="true"></svg>
+      </div>
+      <figure class="calibration">
+        <svg id="eclipse" data-atmosphere data-telemetry="header-arc" role="img" aria-label="당월 대사율">
+          <line x1="1" x2="1" y1="0" y2="100%" class="rule-stroke"/>
+          <g id="scale"></g>
+          <g id="altitude"><line x1="1" x2="72%" y1="0" y2="0"/><circle cx="72%" cy="0" r="9"/></g>
+        </svg>
+      </figure>
+      <div class="rail-foot">
+        <div class="index">TELEMETRY</div>
+        <h2>수납·환불 대사</h2>
+        <div id="actor"></div><time id="stamp" data-numeric></time>
+        <button type="button" data-action="open-palette"><kbd>⌘K</kbd> 명령 팔레트</button>
+        <svg class="swatches" data-atmosphere width="164" height="15" viewBox="0 0 164 15" aria-hidden="true">
+          <rect x=".5" y=".5" width="38" height="14"/><rect x="42.5" y=".5" width="38" height="14"/>
+          <rect x="84.5" y=".5" width="38" height="14"/><rect x="126.5" y=".5" width="37" height="14"/>
+        </svg>
+      </div>
+      <div class="seam" data-atmosphere="ribbon" aria-hidden="true"></div>
+    </aside>
+    <main>
+      <header class="command-bar">
+        <nav id="modes" class="modes" aria-label="대사 업무"></nav>
+        <div id="queues" class="queues" aria-label="예외 전표"></div>
+        <div class="tools filters">
+          <label class="search"><kbd>/</kbd><input type="search" data-role="search-input" aria-label="현재 원장 검색" placeholder="원장 검색"></label>
+          <button type="button" data-action="filter-exception" aria-pressed="false">예외만</button>
+        </div>
+        <div class="tools utilities">
+          <button data-action="open-palette" aria-label="명령 팔레트 열기" title="명령 팔레트 (⌘K)">⌘K</button>
+          <button id="theme" aria-label="어두운 테마" aria-pressed="false" title="테마 전환 (I)">I</button>
+          <button id="signal" aria-label="주홍 시그널" aria-pressed="false" title="시그널 전환 (C)">C</button>
+        </div>
+      </header>
+      <div class="plane">
+        <section class="mast" aria-labelledby="title">
+          <div><span id="index" class="index"></span><h1 id="title"></h1></div>
+          <div id="summary"></div>
+          <div class="notch" data-atmosphere="ribbon" aria-hidden="true"></div>
+        </section>
+        <section id="ledger" aria-labelledby="title">
+          <div id="columns" class="ledger-grid columns" aria-hidden="true"></div>
+          <div class="paper">
+            <div id="records" aria-label="전표 목록"></div>
+            <p data-role="empty-state" hidden>검색 조건에 맞는 전표가 없습니다.</p>
+          </div>
+          <footer class="ledger-foot"><b id="count" data-numeric></b><span id="legend"></span><span class="hint">행 클릭 · Enter로 대조 드로어 열기</span></footer>
+        </section>
+        <p class="result" role="status" aria-live="polite"></p>
+      </div>
+    </main>
+  </div>
+  <div class="drawer-scrim" aria-hidden="true"></div>
+  <aside data-role="inspector" data-presentation="drawer" data-open="false" data-empty="true" role="region" aria-label="전표 대조 드로어" inert>
+    <div class="drawer-edge" data-atmosphere="ribbon" aria-hidden="true"></div>
+    <header class="drawer-bar">
+      <span class="drawer-id"><i class="signal-dot" signal-dot aria-hidden="true"></i><span class="index">INSPECTOR</span> · <b id="drawer-id" data-numeric></b></span>
+      <button data-action="prev-record" aria-label="이전 전표">← 이전</button>
+      <button data-action="next-record" aria-label="다음 전표">다음 →</button>
+      <button data-action="close-drawer" aria-label="드로어 닫기">ESC [×]</button>
+    </header>
+    <div id="bench-content"></div>
+    <footer class="drawer-foot">
+      <div class="feedback"><span role="alert" hidden></span></div>
+      <div class="finish"><div class="reserve"><span data-role="amount-helper" data-numeric></span><span data-role="live-remaining" data-numeric aria-live="polite"></span></div>
+        <button class="primary" data-action="submit-command" hidden></button>
+      </div>
+    </footer>
+  </aside>
+  <div class="palette-scrim" hidden></div>
+  <div data-role="command-palette" role="dialog" aria-modal="true" aria-label="명령 팔레트" hidden>
+    <div class="palette-edge" data-atmosphere="ribbon" aria-hidden="true"></div>
+    <div class="palette-input"><input id="command-search" type="search" role="combobox" aria-expanded="true" aria-controls="commands" aria-autocomplete="list" aria-label="명령 또는 전표 검색" placeholder="명령 또는 전표 검색"><button data-action="close-palette" aria-label="명령 팔레트 닫기">ESC</button></div>
+    <div id="commands" role="listbox" aria-label="명령 및 전표"></div>
+  </div>
+  <dialog role="alertdialog" aria-labelledby="guard-title" aria-describedby="guard-detail">
+    <h2 id="guard-title">저장하지 않은 변경사항</h2><p id="guard-detail">나가면 작성 중인 내용이 사라집니다.</p>
+    <div><button id="stay" autofocus>계속 작성</button><button id="discard">버리고 나가기</button></div>
+  </dialog>
+</body>
+</html>

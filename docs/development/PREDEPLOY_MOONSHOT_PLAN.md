@@ -48,25 +48,31 @@
 
 *(범위 원칙: 실제 운영 자료·비밀값·실결제·실발송·`4317`·공개 터널은 이 로컬 이관 및 문샷 작업의 범위 밖에 둔다.)*
 
+### 프로토타입 비재활용 원칙
+
+- [`fui-spec`](../design/neon/experiments/reconciliation/fui-spec/index.html)(`v5.2`)은 가장 빽빽한 **수납 대사** 화면에서도 우리 문법이 성립함을 입증한 **동결 프로토타입 아카이브(Proof of Concept)**로 남긴다. 프로덕션 템플릿이나 공용 코드 베이스로 계속 재활용하지 않는다.
+- **`fui-spec`의 HTML/CSS/바닐라 JS 마크업과 화면 특화 조형(`114px` 상단 하늘 뷰파인더 + 3-Bay 스텝 시퀀서 + 6열 원장)을 전역 앱 셸이나 타 도메인(셔틀·시간표·상담·학생·설정)에 기계적으로 복제·이식하지 않는다.** 한 프로토타입을 도장 찍듯 반복하면 ERP 매너리즘을 피하려다 **‘`fui-spec` 라이크’ 매너리즘**에 빠진다.
+- `apps/staff-web`으로 가져가는 것은 프로토타입 코드가 아니라 **추상 디자인 문법(6축 미학·`0px`/`1px` 물리 규칙·2계층 단일 시그널·실데이터 바인딩·안전선)**이며, 전역 앱 셸과 각 도메인 화면은 실제 `staff-web`의 React 19 계약 위에서 각 업무 본질에 맞게 **백지(Clean-sheet)로 재설계**한다.
+
 ---
 
 ## 4. 단계별 진행 현황 및 `apps/staff-web` 마이그레이션 로드맵
 
-### Stage 0 — 최고 밀도 험지 돌파: `수납 대사` 독립 시안 (`완료`, 커밋 `e83e8d0`)
-- 가장 빽빽하고 ERP 관습이 강했던 **수납 대사**를 [`fui-spec`](../design/neon/experiments/reconciliation/fui-spec/index.html) `v5.2`로 재설계·구현.
-- Specimen Window(10구간 KST 하늘 · `1px` 궤도 · 라이트/다크 매트 분리), 적응형 2단 스텝 시퀀서(`28건 ↔ 320건` + 일별 히트맵), 컨테이너 쿼리 원장, 확인 우선 전표 드로어, 2계층 시그널(`vermilion` · 코발트-스틸 `blue` · `rose`) 확립.
+### Stage 0 — 최고 밀도 험지 돌파: `수납 대사` 동결 프로토타입 아카이브 (`완료`, 커밋 `e83e8d0`)
+- 가장 빽빽하고 ERP 관습이 강했던 **수납 대사**를 [`fui-spec`](../design/neon/experiments/reconciliation/fui-spec/index.html) `v5.2`로 재설계·검증하고, 단일 프로토타입 아카이브로 동결.
+- Specimen Window(10구간 KST 하늘 · `1px` 궤도 · 라이트/다크 매트 분리), 적응형 2단 스텝 시퀀서(`28건 ↔ 320건` + 일별 히트맵), 컨테이너 쿼리 원장, 확인 우선 전표 드로어, 2계층 시그널(`vermilion` · 코발트-스틸 `blue` · `rose`)이 실무 밀도와 양립함을 입증.
 - [eval-reconcile.mjs](../design/neon/experiments/reconciliation/eval-reconcile.mjs) 3종 시그널 모두 `80.0 / 80 ALL PASS` 및 `1440 / 1120 / 390px` 실측 통과.
 
-### Stage 1 — 전역 앱 셸 & 반대편 극한 패턴 문법 확정 (`다음 단계`)
-- **전역 내비게이션 셸:** 기존 좌측 6그룹·14영역 어드민 사이드바 트리 없이 역할별 접근 영역(재무 하위 6개 포함)을 수용하는 탈사이드바 앱 셸(상단 인덱스 · 채널 덱 · `⌘K` 커맨드 팔레트) 규격 확정.
-- **반대편 극한 시안 검증:** 데스크톱 고밀도 정산과 성격이 다른 **현장 모바일 실행([ShuttlePage.tsx](../../apps/staff-web/src/ShuttlePage.tsx) — `CARTO.SYS` 계보)** 및 **입학·상담·학생 CRM(`ARCHIVE.SYS` 계보)** 패턴을 동일 디자인 문법으로 검증.
+### Stage 1 — 전역 앱 셸 · IA · 내비게이션 공간 & 대조 도메인 백지 설계 (`다음 단계`)
+- **탈사이드바 전역 앱 셸:** `fui-spec` 레이아웃을 재활용하지 않고, 실제 [Workspace.tsx](../../apps/staff-web/src/Workspace.tsx)·[contracts.ts](../../apps/staff-web/shared/contracts.ts)·[navigation.ts](../../apps/staff-web/src/navigation.ts)의 16개 영역·다층 하위 섹션·역할 비대칭·미저장 가드(`requestDraftLeave`)를 수용하는 전역 앱 셸(IA · 내비게이션 공간 · 세로 예산 · 3단 좌표계)을 백지에서 설계.
+- **반대편 극한 시안 검증:** 데스크톱 고밀도 정산과 본질이 다른 **현장 모바일 실행([ShuttlePage.tsx](../../apps/staff-web/src/ShuttlePage.tsx) — `CARTO.SYS` 계보)** 및 **입학·상담·학생 CRM(`ARCHIVE.SYS` 계보)** 을 각각 고유의 공간 문법으로 검증.
 
-### Stage 2 — `apps/staff-web` 디자인 코어 구축
-- 오프라인 OFL 서체(`Pretendard JP`, `IBM Plex Mono`, `Barlow Condensed`) 및 `v5.2` 라이트·다크·시그널·하늘 팔레트 토큰을 `apps/staff-web` 테마 레이어에 이식.
-- `fui-spec`에서 검증된 핵심 인터랙션 구조를 React 19 공통 프리미티브(`SpecimenHeader`, `StepSequencer`, `SpecLedger`, `VoucherDrawer`, `SegmentedControl`, `HairlineCombobox`, `CommandPalette`)로 추출.
+### Stage 2 — `apps/staff-web` 루트 · 디자인 코어 · 앱 셸 프레임 구축
+- [layout.tsx](../../apps/staff-web/app/layout.tsx) 기반의 **루트 레이아웃·오프라인 OFL 3축 서체·디자인 토큰(`0px`/`1px`·라이트/다크/시그널/하늘)** 과 **글로벌 레이아웃·앱 셸 프레임**(도메인 레일·`⌘K` 통합 검색·스플릿/오버레이 슬롯·상태 푸터)을 React 19 백지 구현.
+- `Workspace.tsx`의 기존 인증·서버 권한(`Space.areas`)·`useNavigation`·`requestDraftLeave`·`BroadcastChannel` 런타임 코어를 새 셸과 분리 결합.
 
-### Stage 3 — 1호 실전 파일럿 이식: `입금·환불 대사`
-- 독립 시안 [`fui-spec`](../design/neon/experiments/reconciliation/fui-spec/index.html)을 실제 [BankReconciliationWork.tsx](../../apps/staff-web/src/BankReconciliationWork.tsx)에 이식하여 실 API·서버 권한·미저장 가드·감사 이력과 연결.
+### Stage 3 — 1호 실전 파일럿 재구축: `입금·환불 대사`
+- `fui-spec` 프로토타입 코드를 복사하지 않고, 새 전역 앱 셸과 디자인 코어 위에서 [BankReconciliationWork.tsx](../../apps/staff-web/src/BankReconciliationWork.tsx)를 **React 19 백지 컴포넌트로 재구현**하여 실 API·서버 권한·미저장 가드·감사 이력에 연결(`fui-spec`은 동선·판독성 기준선으로만 참조).
 - 기존 Playwright 회귀 테스트([bank-reconciliation-browser.mjs](../../apps/staff-web/tests/bank-reconciliation-browser.mjs)) 통과로 실전 동선·안전선 무결성 입증.
 
 ### Stage 4 — 전 영역 패턴별 마이그레이션
@@ -78,6 +84,6 @@
 
 ## 5. 완료 판정 기준
 
-1. **디자인 문법 순도:** 토스·노션·전형적 B2B ERP 매너리즘(둥근 카드·그림자·4색 파스텔 배지·좌측 거대 사이드바 강제·가짜 SF 장식) 혼입 `0`.
+1. **디자인 문법 순도:** 토스·노션·전형적 B2B ERP 매너리즘(둥근 카드·그림자·4색 파스텔 배지·좌측 거대 사이드바 강제·가짜 SF 장식) 혼입 `0`, 그리고 단일 프로토타입(`fui-spec`) 조형의 타 도메인 기계적 복제 `0`.
 2. **업무 동선 & 효율:** 예외 탐지·행 스캔·전표 처리 클릭/키보드 동선이 기존 ERP 화면과 동등하거나 더 짧고 명확함.
 3. **제품 안전선 100% 보존:** 역할별 서버 권한 차단, 비낙관적 저장 잠금, 미저장 이탈 방지, 한글 IME·접근성(`WCAG AA`, `44px` 터치)·인쇄·기존 E2E/복원 회귀 테스트 전수 통과.

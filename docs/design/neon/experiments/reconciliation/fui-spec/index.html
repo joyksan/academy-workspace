@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko" data-theme="light" data-signal="vermilion" data-tod="noon" data-tod-band="05">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>수납 대사 · 대치본원</title>
+  <link rel="stylesheet" href="fui-spec.css">
+  <script defer src="../seed.js"></script>
+  <script defer src="fui-spec.js"></script>
+</head>
+<body>
+<header>
+  <div class="specimen-frame">
+    <svg class="crosshair" viewBox="0 0 9 9" aria-hidden="true"><path d="M0 4.5h9M4.5 0v9"/></svg>
+    <svg class="crosshair end" viewBox="0 0 9 9" aria-hidden="true"><path d="M0 4.5h9M4.5 0v9"/></svg>
+    <div class="sky-viewfinder" data-atmosphere="sky-aperture">
+      <svg class="sky-hud" data-atmosphere viewBox="0 0 1440 116" preserveAspectRatio="none" aria-hidden="true">
+        <path class="orbit" d="M340 89 Q680 -64 1020 85"/>
+        <path class="meridian" d="M513 -12 L569 102"/>
+        <g id="milestones"></g>
+        <circle id="orb" r="6"/>
+      </svg>
+      <div class="sky-field">
+        <button data-role="kst-sky" aria-haspopup="dialog" aria-label="한국 시간대 미리보기">
+          <span class="clock-index"><span class="steps" aria-hidden="true"></span><span id="band" data-numeric></span></span>
+          <strong id="clock" data-numeric></strong>
+          <span class="slot-line"><span id="slot"></span> <span class="preview" hidden>[프리뷰]</span></span>
+        </button>
+        <div class="identity">
+          <span id="period" data-numeric></span>
+          <h1>수납 대사</h1>
+          <dl class="coordinates">
+            <dt>SITE</dt><dd>대치본원 <span data-numeric>DAEC-01</span></dd>
+            <dt>DONE</dt><dd id="progress" data-numeric></dd>
+            <dt>OPEN</dt><dd id="open-count"></dd>
+            <dt>UNALLOC</dt><dd id="unallocated" data-numeric></dd>
+          </dl>
+        </div>
+      </div>
+      <div class="mobile-horizon" aria-hidden="true"><span id="mobile-orb"></span></div>
+      <div class="hud-rail">
+        <span class="operator"><span id="actor"></span> <i>//</i> <time id="as-of" data-numeric></time> <i>//</i> KRW</span>
+        <div class="rail-buttons">
+          <button data-action="theme">테마: 라이트</button><button data-action="signal">강조: 버밀리온</button><button data-action="scale">규모: 28건</button>
+          <button data-action="print">인쇄</button><button data-action="open-palette" aria-haspopup="dialog">명령 <kbd>⌘K</kbd></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="seq-deck" role="group" aria-label="업무 트랙과 전표 바로가기"></div>
+  <div class="command-strip">
+    <label class="search"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="6" cy="6" r="4"/><path d="m9 9 5 5"/></svg><input type="text" data-role="search-input" aria-label="원장 검색" placeholder="전표번호, 이름, 거래번호 검색" autocomplete="off"><kbd>/</kbd></label>
+    <button data-action="filter-exception" aria-pressed="false">예외만</button>
+    <button data-action="next-exception">다음 예외 <kbd>N</kbd></button>
+    <div class="seq-view-switch" role="group" aria-label="시퀀서 보기" hidden>
+      <button data-action="seq-view-queue" aria-pressed="true">예외 큐</button>
+      <button data-action="seq-view-daily" aria-pressed="false">일별</button>
+    </div>
+    <button id="day-filter-chip" class="day-chip" data-action="clear-day" hidden></button>
+    <output id="seq-readout"></output>
+  </div>
+</header>
+<main class="workspace">
+  <section class="ledger" data-role="ledger" aria-labelledby="ledger-title">
+    <div class="sheet-frame">
+      <svg class="crosshair" viewBox="0 0 9 9" aria-hidden="true"><path d="M0 4.5h9M4.5 0v9"/></svg>
+      <svg class="crosshair end" viewBox="0 0 9 9" aria-hidden="true"><path d="M0 4.5h9M4.5 0v9"/></svg>
+      <div class="print-only print-head"><h1>수납 대사 원장</h1><p id="print-context"></p></div>
+      <div class="ledger-tools"><span class="index" id="ledger-code">01 / RECEIPT</span><h2 id="ledger-title"></h2><span id="ledger-total"></span><div class="sort-bar" role="group" aria-label="원장 정렬"></div></div>
+      <div id="bulk" hidden><span id="bulk-count"></span><span id="bulk-eligibility"></span><button data-action="bulk"></button><button data-action="clear-bulk">선택 해제</button></div>
+      <div class="columns"></div>
+      <div id="entries"></div>
+      <div data-role="empty-state" hidden><h3 id="empty-title"></h3><button data-action="reset">전체 보기</button></div>
+      <table class="print-only print-ledger">
+        <caption id="print-caption"></caption>
+        <thead><tr><th>전표번호</th><th>일자</th><th>대상</th><th>금액 (원)</th><th id="print-measure"></th><th>처리 상태</th></tr></thead>
+        <tbody id="print-rows"></tbody><tfoot><tr><td class="print-totals" colspan="6"></td></tr></tfoot>
+      </table>
+      <div class="print-only signatures"><div id="print-actor"></div><div>담당 확인</div><div>원장 결재</div></div>
+    </div>
+  </section>
+  <button class="veil" data-action="close-overlay" aria-label="전표 닫기" tabindex="-1" hidden></button>
+  <aside data-role="inspector" data-presentation="drawer" data-open="false" data-empty="true" data-record-id="" aria-label="전표 상세" hidden>
+    <div class="voucher-nav"><strong id="voucher-id"></strong><div><button data-action="prev-record">← 이전</button><button data-action="next-record">다음 →</button><button data-action="next-exception">다음 예외</button><button data-action="close-drawer">닫기 ×</button></div></div>
+    <div class="voucher-scroll"></div>
+    <div class="voucher-foot"><p role="alert" hidden></p><div><span id="voucher-state"></span><button data-action="submit-command"></button></div></div>
+  </aside>
+</main>
+<footer><span class="footer-static">대치본원 · 가명 원장 · 새로고침 시 초기화</span><span role="status" id="notice"></span><span class="keys"><kbd>J / K</kbd> 전표 이동　 <kbd>↵</kbd> 전표 열기</span></footer>
+<dialog data-role="command-palette" role="dialog" aria-labelledby="dialog-title">
+  <div class="dialog-head"><h2 id="dialog-title"></h2><button data-action="close-palette">닫기 ×</button></div>
+  <input id="command-search" aria-label="명령 또는 전표 검색" placeholder="명령, 시간대, 전표 검색" autocomplete="off"><div id="commands"></div>
+</dialog>
+<dialog id="invoice-detail" aria-labelledby="invoice-title">
+  <div class="dialog-head"><h2 id="invoice-title">원청구 내역</h2><button data-action="close-invoice">닫기 ×</button></div>
+  <div id="invoice-content"></div>
+</dialog>
+<dialog id="guard" role="alertdialog" aria-labelledby="guard-title" aria-describedby="guard-copy">
+  <h2 id="guard-title">저장하지 않은 변경사항</h2><p id="guard-copy">나가면 작성 중인 내용이 사라집니다.</p>
+  <div class="dialog-actions"><button data-action="stay" autofocus>계속 작성</button><button data-action="discard">버리고 나가기</button></div>
+</dialog>
+</body>
+</html>

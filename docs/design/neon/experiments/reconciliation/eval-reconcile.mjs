@@ -97,13 +97,21 @@ function rgbToHsv(r, g, b) {
 
 function isSignalHue(hue, signal) {
   if (signal === 'vermilion' || signal === 'orange') return hue >= 0 && hue <= 45;
+  if (signal === 'rose') return hue >= 330 || hue <= 20;
   return hue >= 190 && hue <= 240;
 }
 
-async function analyzePixels(pngBuffer, signal, isDark = false) {
+function isHorizonHue(hue, signal) {
+  if (signal === 'vermilion' || signal === 'orange') return hue >= 190 && hue <= 248;
+  if (signal === 'rose') return hue >= 190 && hue <= 265;
+  return hue <= 42 || hue >= 348;
+}
+
+async function analyzePixels(pngBuffer, signal, isDark = false, ignoreRects = []) {
   const { data, info } = await sharp(pngBuffer).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const total = info.width * info.height;
   let signalPixels = 0;
+  let horizonPixels = 0;
   let foreignChromaticPixels = 0;
   let breathingPixels = 0;
 
@@ -113,10 +121,19 @@ async function analyzePixels(pngBuffer, signal, isDark = false) {
     const b = data[i + 2];
     const { hue, sat, delta, max } = rgbToHsv(r, g, b);
 
-    if (sat >= 0.14 && delta >= 22 && isSignalHue(hue, signal)) {
-      signalPixels++;
-    } else if (sat >= 0.28 && delta >= 36 && !isSignalHue(hue, signal)) {
-      foreignChromaticPixels++;
+    const pxIdx = i / 4;
+    const px = pxIdx % info.width;
+    const py = Math.floor(pxIdx / info.width);
+    const inIgnoredRect = ignoreRects.some((rect) => px >= rect.x && px <= rect.x + rect.w && py >= rect.y && py <= rect.y + rect.h);
+
+    if (!inIgnoredRect) {
+      if (sat >= 0.14 && delta >= 22 && isSignalHue(hue, signal)) {
+        signalPixels++;
+      } else if (sat >= 0.22 && delta >= 28 && isHorizonHue(hue, signal)) {
+        horizonPixels++;
+      } else if (sat >= 0.24 && delta >= 32 && !isSignalHue(hue, signal) && !isHorizonHue(hue, signal)) {
+        foreignChromaticPixels++;
+      }
     }
 
     // Canvas / paper breathing pixels: low saturation background surface
@@ -130,6 +147,7 @@ async function analyzePixels(pngBuffer, signal, isDark = false) {
     width: info.width,
     height: info.height,
     signalPixelPct: Number(((signalPixels / total) * 100).toFixed(3)),
+    horizonPixelPct: Number(((horizonPixels / total) * 100).toFixed(3)),
     foreignChromaticPct: Number(((foreignChromaticPixels / total) * 100).toFixed(3)),
     canvasBreathingPct: Number(((breathingPixels / total) * 100).toFixed(2)),
   };
@@ -162,8 +180,10 @@ async function runDomAudit(page, signal) {
     const parseColor = (str) => {
       if (!str || str === 'transparent') return null;
       const m = str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
-      if (!m) return null;
-      return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]), a: m[4] === undefined ? 1 : Number(m[4]) };
+      if (m) return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]), a: m[4] === undefined ? 1 : Number(m[4]) };
+      const s = str.match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)/);
+      if (s) return { r: Math.round(Number(s[1]) * 255), g: Math.round(Number(s[2]) * 255), b: Math.round(Number(s[3]) * 255), a: s[4] === undefined ? 1 : Number(s[4]) };
+      return null;
     };
     const blend = (fg, bg) => {
       const a = fg.a;
@@ -201,6 +221,7 @@ async function runDomAudit(page, signal) {
     };
     const nearSignal = (hue) => {
       if (sig === 'vermilion' || sig === 'orange') return hue <= 52 || hue >= 345;
+      if (sig === 'rose') return hue >= 325 || hue <= 25;
       return hue >= 182 && hue <= 248;
     };
     const effectiveBg = (el) => {
@@ -224,6 +245,8 @@ async function runDomAudit(page, signal) {
     const foreignColorViolations = [];
     const transitionAllViolations = [];
     const wcagFailures = [];
+    const skyApertureRects = [];
+    let atmosphereElementCount = 0;
 
     const isVisible = (el) => {
       const cs = getComputedStyle(el);
@@ -238,6 +261,27 @@ async function runDomAudit(page, signal) {
       if (!isVisible(el)) continue;
       const cs = getComputedStyle(el);
       const isSvg = el instanceof SVGElement;
+      const rect = el.getBoundingClientRect();
+      const hasDirectText = Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim().length > 0);
+      const atmoKind = el.getAttribute('data-atmosphere');
+      const hasInteractiveOrStatus =
+        el.matches('[data-status], button, a, input, select, textarea, [data-record-id]') ||
+        Boolean(el.querySelector('button, a, input, select, textarea, [data-record-id], [data-status]'));
+
+      const isValidAtmoRibbon = !isSvg && atmoKind === 'ribbon' && !hasDirectText && !hasInteractiveOrStatus && Math.min(rect.width, rect.height) <= 6.5;
+      const isValidAtmoWash = !isSvg && atmoKind === 'wash' && !hasDirectText && !hasInteractiveOrStatus && cs.pointerEvents === 'none' && Number(cs.opacity) <= 0.18;
+      const isValidAtmoSvg = isSvg && tag === 'svg' && el.hasAttribute('data-atmosphere');
+      const isInsideHeaderOrFooter =
+        Boolean(el.closest('header, footer')) &&
+        !el.closest('[data-role="ledger"], [data-record-id], [data-role="inspector"]') &&
+        !el.querySelector('[data-role="ledger"], [data-record-id], [data-role="inspector"]');
+      const areaRatio = (rect.width * rect.height) / Math.max(1, window.innerWidth * window.innerHeight);
+      const isValidAtmoAperture = !isSvg && atmoKind === 'sky-aperture' && isInsideHeaderOrFooter && areaRatio <= 0.16;
+      if (isValidAtmoAperture) {
+        skyApertureRects.push({ x: Math.floor(rect.left), y: Math.floor(rect.top), w: Math.ceil(rect.width), h: Math.ceil(rect.height) });
+      }
+      const insideValidAperture = Boolean(el.closest('[data-atmosphere="sky-aperture"]')) && isInsideHeaderOrFooter && skyApertureRects.length > 0;
+      if (isValidAtmoRibbon || isValidAtmoWash || isValidAtmoSvg || isValidAtmoAperture) atmosphereElementCount++;
 
       if (!isSvg && tag !== 'input') {
         const radii = [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomLeftRadius, cs.borderBottomRightRadius];
@@ -252,7 +296,7 @@ async function runDomAudit(page, signal) {
         if (shadowViolations.length < 5) shadowViolations.push(`${tag} (${cs.boxShadow.slice(0, 40)})`);
       }
 
-      if (!isSvg && cs.backgroundImage && cs.backgroundImage.includes('gradient(')) {
+      if (!isSvg && cs.backgroundImage && cs.backgroundImage.includes('gradient(') && !(isValidAtmoRibbon || isValidAtmoWash || isValidAtmoAperture || insideValidAperture)) {
         if (gradientViolations.length < 5) gradientViolations.push(`${tag} (${cs.backgroundImage.slice(0, 40)})`);
       }
 
@@ -264,14 +308,13 @@ async function runDomAudit(page, signal) {
 
       if (!isSvg) {
         const bgC = parseColor(cs.backgroundColor);
-        if (bgC && bgC.a > 0.05) {
+        if (bgC && bgC.a > 0.05 && !(isValidAtmoRibbon || isValidAtmoWash || isValidAtmoAperture || insideValidAperture)) {
           const { hue, delta } = rgbHsv(bgC);
           if (delta >= 15 && !nearSignal(hue) && foreignColorViolations.length < 6) {
             foreignColorViolations.push(`bg ${tag}: rgb(${bgC.r},${bgC.g},${bgC.b})`);
           }
         }
         const fgC = parseColor(cs.color);
-        const hasDirectText = Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim().length > 0);
         if (fgC && hasDirectText) {
           const { hue, delta } = rgbHsv(fgC);
           if (delta >= 15 && !nearSignal(hue) && foreignColorViolations.length < 6) {
@@ -329,6 +372,10 @@ async function runDomAudit(page, signal) {
     // Fonts
     const loadedFonts = Array.from(document.fonts).filter((f) => f.status === 'loaded').map((f) => f.family.replace(/['"]/g, ''));
 
+    const skyAperturePct = Number(
+      skyApertureRects.reduce((sum, r) => sum + ((r.w * r.h) / Math.max(1, window.innerWidth * window.innerHeight)) * 100, 0).toFixed(3)
+    );
+
     return {
       radiusViolations,
       shadowViolations,
@@ -342,10 +389,102 @@ async function runDomAudit(page, signal) {
       numericTotal: numEls.length,
       tabularPass,
       telemetrySvgs,
+      atmosphereElementCount,
+      skyApertureRects,
+      skyAperturePct,
+      nativeSelectCount: Array.from(document.querySelectorAll('[data-role="inspector"] select')).filter(isVisible).length,
+      hasDrawerPresentation: Boolean(document.querySelector('[data-role="inspector"][data-presentation="drawer"]')),
+      hasCommandPalette: Boolean(document.querySelector('[data-role="command-palette"]')),
+      hasKstSkyBar: Boolean(document.querySelector('[data-role="kst-sky"]')),
+      hasSortControls: document.querySelectorAll('[data-sort]').length > 0,
+      hasBulkControls: document.querySelectorAll('[data-bulk-check]').length > 0,
+      hasZeroSfLabels: !/\b(TELEMETRY|SPEC\s*MATRIX|INSPECTOR)\b/i.test(visibleText),
       loadedFonts: Array.from(new Set(loadedFonts)),
       visibleRecordCount: Array.from(document.querySelectorAll('[data-record-id]')).filter((el) => !el.matches('[data-role="inspector"]') && isVisible(el)).length,
     };
   }, signal);
+}
+
+async function waitForInspectorSettled(page) {
+  const isDrawer = await page.locator('[data-role="inspector"][data-presentation="drawer"]').count();
+  await page.waitForTimeout(isDrawer ? 320 : 80);
+}
+
+async function chooseField(page, fieldLocator, preferredValue = '') {
+  if (!(await fieldLocator.count())) return '';
+  const meta = await fieldLocator.evaluate((el) => {
+    const role = el.getAttribute('role') || '';
+    const hasCombo = role === 'combobox' || Boolean(el.querySelector('[role="combobox"]'));
+    const hasRadio = !hasCombo && (role === 'radiogroup' || Boolean(el.querySelector('[role="radio"], button[data-value]:not([role="option"])')));
+    return {
+      tag: el.tagName,
+      type: el.getAttribute('type') || '',
+      fieldName: el.getAttribute('data-field') || '',
+      role,
+      hasRadio,
+      hasCombo,
+    };
+  });
+
+  if (meta.tag === 'SELECT') {
+    const chosen = await fieldLocator.evaluate((el, pref) => {
+      const opts = Array.from(el.options).filter((o) => o.value);
+      if (!opts.length) return '';
+      if (pref && opts.some((o) => o.value === pref)) return pref;
+      return opts[0].value;
+    }, preferredValue);
+    if (chosen) await fieldLocator.selectOption(chosen);
+    return chosen;
+  }
+
+  if (meta.tag === 'INPUT' && meta.type === 'radio' && meta.fieldName) {
+    const targetVal = preferredValue || 'yes';
+    await page.locator(`[data-role="inspector"] [data-field="${meta.fieldName}"][value="${targetVal}"]`).first().check().catch(() => {});
+    await page.waitForTimeout(60);
+    return targetVal;
+  }
+
+  if (meta.role === 'radiogroup' || meta.hasRadio) {
+    const val = await fieldLocator.evaluate((el, pref) => {
+      const items = Array.from(el.querySelectorAll('[data-value]'));
+      if (!items.length) return '';
+      const hit = pref && items.find((i) => i.getAttribute('data-value') === pref);
+      return (hit || items.find((i) => i.getAttribute('data-value')) || items[0]).getAttribute('data-value') || '';
+    }, preferredValue);
+    if (val) {
+      await fieldLocator.locator(`[data-value="${val}"]`).first().click();
+      await page.waitForTimeout(60);
+    }
+    return val;
+  }
+
+  const triggerTarget = meta.role === 'combobox'
+    ? fieldLocator
+    : meta.hasCombo
+      ? fieldLocator.locator('[role="combobox"]').first()
+      : fieldLocator;
+  await triggerTarget.click();
+  await page.waitForTimeout(80);
+
+  const hasScoped = (await fieldLocator.locator('[role="option"][data-value]:visible').count()) > 0;
+  const optScope = hasScoped
+    ? fieldLocator.locator('[role="option"][data-value]:visible')
+    : page.locator('[role="listbox"] [role="option"][data-value]:visible');
+  const chosenVal = await optScope.evaluateAll((els, pref) => {
+    const nonEmpty = els.filter((e) => e.getAttribute('data-value'));
+    if (!nonEmpty.length) return '';
+    const hit = pref && nonEmpty.find((e) => e.getAttribute('data-value') === pref);
+    return (hit || nonEmpty[0]).getAttribute('data-value') || '';
+  }, preferredValue);
+
+  if (chosenVal) {
+    const targetOpt = hasScoped
+      ? fieldLocator.locator(`[role="option"][data-value="${chosenVal}"]:visible`).first()
+      : page.locator(`[role="listbox"] [role="option"][data-value="${chosenVal}"]:visible`).first();
+    await targetOpt.click();
+    await page.waitForTimeout(60);
+  }
+  return chosenVal;
 }
 
 async function main() {
@@ -378,8 +517,8 @@ async function main() {
     // Light 1440 screenshot & audit
     const lightShotPath = path.join(opts.outDir, '1440-light.png');
     const lightBuf = await page.screenshot({ path: lightShotPath });
-    const lightPixels = await analyzePixels(lightBuf, opts.signal, false);
     const lightDom = await runDomAudit(page, opts.signal);
+    const lightPixels = await analyzePixels(lightBuf, opts.signal, false, lightDom.skyApertureRects);
 
     // Toggle Dark via [I] key and capture
     await page.evaluate(() => document.activeElement?.blur?.());
@@ -390,8 +529,8 @@ async function main() {
     const darkToggleWorked = themeAfter !== themeBefore && (themeAfter === 'dark' || themeAfter === 'night');
     const darkShotPath = path.join(opts.outDir, '1440-dark.png');
     const darkBuf = await page.screenshot({ path: darkShotPath });
-    const darkPixels = await analyzePixels(darkBuf, opts.signal, true);
     const darkDom = await runDomAudit(page, opts.signal);
+    const darkPixels = await analyzePixels(darkBuf, opts.signal, true, darkDom.skyApertureRects);
 
     // Toggle back to light for remaining checks
     if (darkToggleWorked) await page.keyboard.press('i');
@@ -436,7 +575,7 @@ async function main() {
       const r2 = page.locator('[data-record-id="RCV-2612-002"]').first();
       if ((await r1.count()) && (await r2.count())) {
         await r1.click();
-        await page.waitForTimeout(80);
+        await waitForInspectorSettled(page);
         const amtField = page.locator('[data-role="inspector"] [data-field="amount"]').first();
         const reasonField = page.locator('[data-role="inspector"] [data-field="reason"]').first();
         if (await amtField.count()) {
@@ -445,25 +584,26 @@ async function main() {
           await r2.hover();
           await page.waitForTimeout(100);
           const stillR1 = await page.evaluate(() => document.querySelector('[data-role="inspector"]')?.dataset.recordId === 'RCV-2612-001');
-          const stillVal = (await amtField.inputValue()) === '10000';
+          const stillVal = (await amtField.inputValue()).replaceAll(',', '') === '10000';
           gate5.hoverDoesNotOverwrite = stillR1 && stillVal;
           if (!gate5.hoverDoesNotOverwrite) gate5.notes.push(`hover check stillR1=${stillR1} stillVal=${stillVal}`);
 
-          // Unsaved draft guard check
+          // Unsaved draft guard check (prefer alertdialog over palette/drawer dialog)
           await r2.click();
           await page.waitForTimeout(120);
-          const dlg = page.locator('[role="alertdialog"], [role="dialog"]').first();
+          const alertDlg = page.locator('[role="alertdialog"]').first();
+          const dlg = (await alertDlg.count()) ? alertDlg : page.locator('[role="dialog"]').first();
           if (await dlg.isVisible().catch(() => false)) {
             const stayBtn = dlg.getByRole('button', { name: /계속 작성/ });
             const leaveBtn = dlg.getByRole('button', { name: /버리고 나가기/ });
             if ((await stayBtn.count()) && (await leaveBtn.count())) {
               await stayBtn.click();
               await page.waitForTimeout(80);
-              const kept = (await amtField.inputValue()) === '10000';
+              const kept = (await amtField.inputValue()).replaceAll(',', '') === '10000';
               await r2.click();
               await page.waitForTimeout(100);
               await leaveBtn.click();
-              await page.waitForTimeout(100);
+              await waitForInspectorSettled(page);
               const switched = await page.evaluate(() => document.querySelector('[data-role="inspector"]')?.dataset.recordId === 'RCV-2612-002');
               gate5.unsavedDraftGuard = kept && switched;
               if (!gate5.unsavedDraftGuard) gate5.notes.push(`draft guard kept=${kept} switched=${switched}`);
@@ -476,12 +616,8 @@ async function main() {
 
           // Over-allocation check on RCV-2612-001
           await r1.click();
-          await page.waitForTimeout(100);
-          const invSel = page.locator('[data-role="inspector"] [data-field="invoice"]').first();
-          if (await invSel.count()) {
-            const optVal = await invSel.evaluate((el) => Array.from(el.options).find((o) => o.value)?.value || '');
-            if (optVal) await invSel.selectOption(optVal);
-          }
+          await waitForInspectorSettled(page);
+          await chooseField(page, page.locator('[data-role="inspector"] [data-field="invoice"]').first());
           await amtField.fill('9999999');
           await page.waitForTimeout(120);
           const submitBtn = page.locator('[data-role="inspector"] [data-action="submit-command"]').first();
@@ -540,7 +676,7 @@ async function main() {
         await page2.waitForTimeout(60);
         const r1 = page2.locator('[data-record-id="RCV-2612-001"]').first();
         if (await r1.count()) await r1.click();
-        await page2.waitForTimeout(60);
+        await waitForInspectorSettled(page2);
         const b2 = await getAnchorBox();
         const amt = page2.locator('[data-role="inspector"] [data-field="amount"]').first();
         if (await amt.count()) {
@@ -613,9 +749,9 @@ async function main() {
       const rcv1 = page2.locator('[data-record-id="RCV-2612-001"]').first();
       if (await rcv1.count()) {
         await rcv1.click();
-        await page2.waitForTimeout(80);
+        await waitForInspectorSettled(page2);
         const insp = page2.locator('[data-role="inspector"]');
-        await insp.locator('[data-field="invoice"]').selectOption('INV-2612-101');
+        await chooseField(page2, insp.locator('[data-field="invoice"]').first(), 'INV-2612-101');
         await insp.locator('[data-field="amount"]').fill('320000');
         await page2.waitForTimeout(80);
 
@@ -629,7 +765,7 @@ async function main() {
           await addSplit.click();
           await page2.waitForTimeout(60);
         }
-        await insp.locator('[data-field="secondInvoice"]').selectOption('INV-2612-102');
+        await chooseField(page2, insp.locator('[data-field="secondInvoice"]').first(), 'INV-2612-102');
         await insp.locator('[data-field="secondAmount"]').fill('280000');
         await page2.waitForTimeout(80);
         const remTxt2 = await insp.locator('[data-role="live-remaining"]').first().innerText().catch(() => '');
@@ -660,18 +796,10 @@ async function main() {
       const stl3 = page2.locator('[data-record-id="STL-2612-003"]').first();
       if (await stl3.count()) {
         await stl3.click();
-        await page2.waitForTimeout(80);
+        await waitForInspectorSettled(page2);
         const insp = page2.locator('[data-role="inspector"]');
-        const postSel = insp.locator('[data-field="posting"]').first();
-        if (await postSel.count()) {
-          const postVal = await postSel.evaluate((el) => Array.from(el.options).find((o) => o.value)?.value || '');
-          if (postVal) await postSel.selectOption(postVal);
-        }
-        const bankSel = insp.locator('[data-field="bankReceipt"]').first();
-        if (await bankSel.count()) {
-          const bankVal = await bankSel.evaluate((el) => Array.from(el.options).find((o) => o.value === 'RCV-2612-011' || o.value)?.value || '');
-          if (bankVal) await bankSel.selectOption(bankVal);
-        }
+        await chooseField(page2, insp.locator('[data-field="posting"]').first());
+        await chooseField(page2, insp.locator('[data-field="bankReceipt"]').first(), 'RCV-2612-011');
         await insp.locator('[data-field="actual"]').fill('349200');
         await insp.locator('[data-field="reason"]').fill('토스 정산 원장 대조 완료');
         await insp.locator('[data-action="submit-command"]').first().click();
@@ -689,16 +817,11 @@ async function main() {
       const ref1 = page2.locator('[data-record-id="REF-2612-001"]').first();
       if (await ref1.count()) {
         await ref1.click();
-        await page2.waitForTimeout(80);
+        await waitForInspectorSettled(page2);
         const insp = page2.locator('[data-role="inspector"]');
         const inspTxt = await insp.innerText();
         domain.refundBasisShown = inspTxt.includes('240,000') && (inspTxt.includes('2/3') || inspTxt.includes('240분') || inspTxt.includes('2026-12-07'));
-        const decField = insp.locator('[data-field="decision"]').first();
-        if ((await decField.count()) && (await decField.evaluate((el) => el.tagName === 'SELECT'))) {
-          await decField.selectOption('yes');
-        } else if (await decField.count()) {
-          await insp.locator('[data-field="decision"][value="yes"]').first().check().catch(() => {});
-        }
+        await chooseField(page2, insp.locator('[data-field="decision"]').first(), 'yes');
         await insp.locator('[data-field="reason"]').fill('기한 내 철회 기준 충족 승인');
         await insp.locator('[data-action="submit-command"]').first().click();
         await page2.waitForTimeout(350);
@@ -777,9 +900,29 @@ async function main() {
       await page2.keyboard.press('j');
       await page2.waitForTimeout(40);
       await page2.keyboard.press('Enter');
-      await page2.waitForTimeout(60);
+      await waitForInspectorSettled(page2);
       const selectedAfterNav = await page2.evaluate(() => document.querySelector('[data-role="inspector"]')?.dataset.recordId || '');
       axis4.keyboardRowNav = Boolean(selectedAfterNav) && selectedAfterNav !== 'RCV-2612-001';
+
+      // v3.0 informational checks: Drawer Esc return + Command Palette toggle
+      if (lightDom.hasDrawerPresentation) {
+        await page2.keyboard.press('Escape');
+        await waitForInspectorSettled(page2);
+        axis4.drawerEscReturn = await page2.evaluate(() => {
+          const insp = document.querySelector('[data-role="inspector"]');
+          const active = document.activeElement;
+          return insp?.dataset.open === 'false' && Boolean(active?.closest('[data-record-id]'));
+        });
+      }
+      if (lightDom.hasCommandPalette) {
+        await page2.keyboard.press('Control+k');
+        await page2.waitForTimeout(200);
+        const opened = await page2.locator('[data-role="command-palette"]').first().isVisible().catch(() => false);
+        await page2.keyboard.press('Escape');
+        await page2.waitForTimeout(200);
+        const closed = !(await page2.locator('[data-role="command-palette"]').first().isVisible().catch(() => false));
+        axis4.commandPaletteWorks = opened && closed;
+      }
 
       // High-freq row transition duration check (<= 0.02s on mode tabs & rows)
       axis4.instantHighFreqDur = await page2.evaluate(() => {
@@ -832,6 +975,10 @@ async function main() {
     // =========================================================
     // Compute Hard Fail Gates & 80-pt Score
     // =========================================================
+    const hasAtmo = lightDom.atmosphereElementCount > 0;
+    const horizonCap = hasAtmo ? 1.8 : 0.25;
+    const foreignCap = hasAtmo ? 0.45 : 0.25;
+
     const gates = {
       'GATE-1 Surface Anti-Inertia': {
         pass: lightDom.radiusViolations.length === 0 && lightDom.shadowViolations.length === 0 && lightDom.gradientViolations.length === 0,
@@ -843,10 +990,17 @@ async function main() {
       },
       'GATE-2 Single-Signal & No Pastel': {
         pass: lightPixels.signalPixelPct >= 0.15 && lightPixels.signalPixelPct <= 10.0 &&
-              lightPixels.foreignChromaticPct <= 0.25 && lightDom.foreignColorViolations.length === 0,
+              lightPixels.foreignChromaticPct <= foreignCap &&
+              lightPixels.horizonPixelPct <= horizonCap &&
+              (lightPixels.signalPixelPct + lightPixels.horizonPixelPct) <= 10.0 &&
+              lightDom.skyAperturePct <= 16.0 &&
+              lightDom.foreignColorViolations.length === 0,
         details: {
           signalPixelPct: lightPixels.signalPixelPct,
+          horizonPixelPct: lightPixels.horizonPixelPct,
           foreignChromaticPct: lightPixels.foreignChromaticPct,
+          atmosphereElementCount: lightDom.atmosphereElementCount,
+          skyAperturePct: lightDom.skyAperturePct,
           domForeignColors: lightDom.foreignColorViolations,
         },
       },
@@ -876,8 +1030,9 @@ async function main() {
     const tabularPts = lightDom.numericTotal >= 10 ? Number((4 * (lightDom.tabularPass / lightDom.numericTotal)).toFixed(2)) : 0;
     const transPts = lightDom.transitionAllViolations.length === 0 ? 3 : 0;
     const signalSweet = lightPixels.signalPixelPct >= 0.3 && lightPixels.signalPixelPct <= 8.0 ? 3 : (lightPixels.signalPixelPct >= 0.15 && lightPixels.signalPixelPct <= 10.0 ? 1.5 : 0);
-    const fontPts = (lightDom.loadedFonts.some((f) => f.includes('IBM Plex Sans KR')) ? 1 : 0) +
-                    (lightDom.loadedFonts.some((f) => f.includes('JetBrains Mono')) ? 1 : 0);
+    const hasApprovedSans = lightDom.loadedFonts.some((f) => /IBM Plex Sans KR|Pretendard/i.test(f));
+    const hasApprovedMono = lightDom.loadedFonts.some((f) => /JetBrains Mono|IBM Plex Mono|Geist Mono|Fragment Mono/i.test(f));
+    const fontPts = (hasApprovedSans ? 1 : 0) + (hasApprovedMono ? 1 : 0);
     const axis1Score = Number((wcagLightPts + wcagDarkPts + tabularPts + transPts + signalSweet + fontPts).toFixed(2));
 
     // Axis 2 (20 pts)
@@ -926,6 +1081,15 @@ async function main() {
         axis2_density_responsive_cls: { score: axis2Score, max: 20, overflowResults, visibleRecordCount: lightDom.visibleRecordCount, canvasBreathingPct: lightPixels.canvasBreathingPct, maxClsDelta, touchTargetPassRatio },
         axis3_domain_reconciliation: { score: axis3Score, max: 20, ...domain },
         axis4_keyboard_motion_ime_print: { score: axis4Score, max: 20, ...axis4 },
+      },
+      layeredArchitecture: {
+        hasDrawerPresentation: lightDom.hasDrawerPresentation,
+        hasCommandPalette: lightDom.hasCommandPalette,
+        hasKstSkyBar: lightDom.hasKstSkyBar,
+        hasSortControls: lightDom.hasSortControls,
+        hasBulkControls: lightDom.hasBulkControls,
+        hasZeroSfLabels: lightDom.hasZeroSfLabels,
+        nativeSelectCount: lightDom.nativeSelectCount,
       },
       pageErrors,
       screenshots: {

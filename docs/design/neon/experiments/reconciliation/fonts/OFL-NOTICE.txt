@@ -1,0 +1,18 @@
+Offline OFL Fonts — Academy Instrument Grammar v3.0 Reconciliation Experiment
+
+All fonts in this directory are distributed under the SIL Open Font License, Version 1.1 (OFL-1.1) and bundled strictly for offline local verification inside `docs/design/neon/experiments/reconciliation/` without touching production `apps/staff-web/`.
+
+1. Pretendard JP Variable (`PretendardJPVariable.woff2`)
+   - Package / Version: `orioncactus/pretendard` v1.3.9 (`pretendard-jp`)
+   - License: SIL OFL 1.1 (Copyright (c) 2021 Kil Hyung-jin, M PLUS Fonts Project, Inter Project)
+   - Source: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard-jp/dist/web/variable/woff2/PretendardJPVariable.woff2
+
+2. IBM Plex Mono (`ibm-plex-mono-latin-{400,500}.woff2`, `ibm-plex-mono-latin-ext-{400,500}.woff2`)
+   - Package / Version: `@fontsource/ibm-plex-mono` 5.2.5
+   - License: SIL OFL 1.1 (Copyright (c) 2017 IBM Corp.)
+   - Source: https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.2.5/
+
+3. Barlow Condensed (`barlow-condensed-latin-{500,600}.woff2`)
+   - Package / Version: `@fontsource/barlow-condensed` 5.2.5
+   - License: SIL OFL 1.1 (Copyright (c) 2017 Jeremy Tribby)
+   - Source: https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.2.5/
